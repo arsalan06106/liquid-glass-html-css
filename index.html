@@ -1,0 +1,421 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liquid Glass: glass, jelly and light in plain HTML and CSS</title>
+<meta name="description" content="A liquid glass design language in one stylesheet: clear glass with a lit rim, motion like jelly, icons on beads of colour. No build, no dependencies. Taken from SwiftSelect.">
+<meta property="og:title" content="Liquid Glass">
+<meta property="og:description" content="Glass, jelly and light in plain HTML and CSS.">
+<meta property="og:image" content="https://raw.githubusercontent.com/arsalan06106/liquid-glass-html-css/main/docs/images/hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.7' y2='1'%3E%3Cstop stop-color='%2397a6ff'/%3E%3Cstop offset='.8' stop-color='%235a59f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23fff'/%3E%3C/svg%3E">
+<script>try { const t = localStorage.getItem("lg-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<link rel="preload" href="showcase/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="liquid-glass.css">
+<link rel="stylesheet" href="liquid-glass-icons.css">
+<link rel="stylesheet" href="showcase/showcase.css">
+</head>
+<body class="lg-canvas">
+
+<header class="top">
+  <nav class="lg-dock" aria-label="On this page">
+    <a href="#glass" aria-current="false" aria-label="Glass"><i class="lg-bead" data-icon="layers"></i><span>Glass</span></a>
+    <a href="#parts" aria-current="false" aria-label="Parts"><i class="lg-bead" data-icon="grid"></i><span>Parts</span></a>
+    <a href="#motion" aria-current="false" aria-label="Motion"><i class="lg-bead" data-icon="play"></i><span>Motion</span></a>
+    <a href="#icons" aria-current="false" aria-label="Icons"><i class="lg-bead" data-icon="star"></i><span>Icons</span></a>
+    <a href="#rules" aria-current="false" aria-label="Rules"><i class="lg-bead" data-icon="check"></i><span>Rules</span></a>
+    <a href="#use" aria-current="false" aria-label="Use it"><i class="lg-bead" data-icon="download"></i><span>Use it</span></a>
+  </nav>
+  <div class="lg-glass round">
+    <button id="theme" type="button" aria-label="Light or dark" data-tip="Light or dark" data-soft><i class="lg-bead" data-icon="moon"></i></button>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="top">
+  <div class="hero-scene" data-scene="lagoon"></div>
+  <h1>Liquid<br>Glass</h1>
+  <div class="lg-glass hero-bar" id="bar" tabindex="0" role="group" aria-label="A bar of glass. Drag it, or move it with the arrow keys.">
+    <button class="lg-key" type="button"><i class="lg-bead" data-icon="visible"></i>Visible Area</button>
+    <button class="lg-key" type="button"><i class="lg-bead" data-icon="words"></i>Copy Text</button>
+    <button class="lg-key is-round" type="button" aria-label="Gallery" data-tip="Gallery · G"><i class="lg-bead" data-icon="gallery"></i></button>
+    <button class="lg-key is-round" type="button" aria-label="Edit" data-tip="Edit · E"><i class="lg-bead" data-icon="edit"></i></button>
+    <button class="lg-key is-round" type="button" aria-label="Record" data-tip="Record · R"><i class="lg-bead" data-icon="record"></i></button>
+    <button class="lg-key is-round lg-pin" type="button" aria-label="Pin" aria-pressed="false" data-tip="Pin"><i class="lg-bead" data-icon="pin"></i></button>
+  </div>
+  <div class="hero-foot">
+    <div class="hero-words">
+      <p>Clear glass, motion like jelly, and light only where something is on. One stylesheet, no build. Drag the bar over the letters.</p>
+      <div class="keys">
+        <a class="lg-main is-large" data-hue="iris" href="#use"><i class="lg-lens" data-icon="download"></i><span>Use it in your project</span></a>
+        <a class="lg-key is-free is-tall" href="#real"><i class="lg-bead" data-icon="visible"></i>See it in real action</a>
+      </div>
+    </div>
+    <div class="lg-tray scenes" data-choose role="radiogroup" aria-label="What lies behind the glass"></div>
+  </div>
+</section>
+
+<section id="glass" class="wide">
+  <div class="head">
+    <h2>A body, a frost, a rim.</h2>
+    <p>The panel is the glass it talks about. Switch a layer off and see what it was doing.</p>
+  </div>
+  <div class="lab stage" data-scene="train">
+    <div class="lg-panel" id="slab">
+      <div class="layer"><b id="l1">Wash</b><span>A breath of colour, so white glass is never grey.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l1" data-layer="wash"></button></div>
+      <div class="layer"><b id="l2">Body</b><span>How much of it is there at all.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l2" data-layer="body"></button></div>
+      <div class="layer"><b id="l3">Frost</b><span>Blur, and a strong lift in saturation.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l3" data-layer="frost"></button></div>
+      <div class="layer"><b id="l4">Rim</b><span>Lit top left, caught bottom right.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l4" data-layer="rim"></button></div>
+      <div class="layer"><b id="l5">Lift</b><span>A soft grey shadow. Never a coloured one.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l5" data-layer="lift"></button></div>
+      <label class="dial"><b>Blur</b><input class="lg-range" type="range" id="blur" min="0" max="48" value="26"><output>26</output></label>
+      <label class="dial"><b>Body</b><input class="lg-range" type="range" id="dense" min="0" max="100" value="42" data-hue="violet"><output>42</output></label>
+    </div>
+    <div class="code" data-theme="dark"><pre id="lab-css" tabindex="0" aria-label="The CSS of this panel"></pre><button class="lg-key is-round" type="button" data-copy="#lab-css" aria-label="Copy the CSS" data-tip="Copy the CSS"><i class="lg-bead" data-icon="copy"></i></button></div>
+  </div>
+</section>
+
+<section id="parts" class="wide">
+  <div class="head">
+    <h2>Every part, once.</h2>
+    <p>All of them work. Take one with the copy key under it.</p>
+  </div>
+  <div class="grid">
+
+    <figure style="--w:7">
+      <div class="stage" data-scene="violet" data-take>
+        <button class="lg-main" data-hue="iris"><i class="lg-lens" data-icon="copy"></i><span>Copy</span></button>
+        <button class="lg-main" data-hue="green"><i class="lg-lens" data-icon="check"></i><span>Keep</span></button>
+        <button class="lg-main" data-hue="red"><i class="lg-lens" data-icon="trash"></i><span>Delete</span></button>
+      </div>
+      <figcaption><b>Main key</b><code>.lg-main</code><p>Glass on glass. A clear pane, and in it a lens of the same glass in the key's colour. Press and hold: the glow in its foot fills it.</p></figcaption>
+    </figure>
+
+    <figure style="--w:5">
+      <div class="stage" data-scene="dunes" data-take>
+        <div class="lg-glass">
+          <button class="lg-key"><i class="lg-bead" data-icon="camera"></i>Take</button>
+          <button class="lg-key is-round" aria-label="Star" aria-pressed="true" data-hue="gold"><i class="lg-bead" data-icon="star"></i></button>
+          <button class="lg-key is-round" aria-label="More"><i class="lg-bead" data-icon="more"></i></button>
+        </div>
+      </div>
+      <figcaption><b>Bar and clear keys</b><code>.lg-glass .lg-key</code><p>The bar is frosted, the keys on it are not. One live blur a surface.</p></figcaption>
+    </figure>
+
+    <figure style="--w:12">
+      <div class="stage is-docks" data-scene="lagoon" data-take>
+        <div class="lg-dock is-named" role="tablist" aria-label="App">
+          <button type="button" role="tab" aria-selected="false" aria-label="Capture"><i class="lg-bead" data-icon="camera"></i><span>Capture</span></button>
+          <button type="button" role="tab" aria-selected="true" aria-label="Gallery"><i class="lg-bead" data-icon="gallery"></i><span>Gallery</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Clipboard"><i class="lg-bead" data-icon="clipboard"></i><span>Clipboard</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Media"><i class="lg-bead" data-icon="film"></i><span>Media</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Settings"><i class="lg-bead" data-icon="settings"></i><span>Settings</span></button>
+        </div>
+        <div class="lg-dock" role="tablist" aria-label="App">
+          <button type="button" role="tab" aria-selected="false" aria-label="Capture"><i class="lg-bead" data-icon="camera"></i><span>Capture</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Gallery"><i class="lg-bead" data-icon="gallery"></i><span>Gallery</span></button>
+          <button type="button" role="tab" aria-selected="true" aria-label="Clipboard"><i class="lg-bead" data-icon="clipboard"></i><span>Clipboard</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Media"><i class="lg-bead" data-icon="film"></i><span>Media</span></button>
+          <button type="button" role="tab" aria-selected="false" aria-label="Settings"><i class="lg-bead" data-icon="settings"></i><span>Settings</span></button>
+        </div>
+      </div>
+      <figcaption><b>Dock</b><code>.lg-dock .is-named</code><p>The tabs of an app. Every place is a bead in its own colour. Where you are opens with its name, on a clear drop that stands taller than the bar.</p></figcaption>
+    </figure>
+
+    <figure style="--w:5">
+      <div class="stage" data-scene="pines" data-take>
+        <div class="lg-glass">
+          <div class="lg-seg" role="tablist" aria-label="Kind">
+            <button role="tab" aria-selected="true">All</button>
+            <button role="tab" aria-selected="false">Pictures</button>
+            <button role="tab" aria-selected="false">Text</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Options</b><code>.lg-seg</code><p>A few words to choose from. The same clear drop, and no colour at all.</p></figcaption>
+    </figure>
+
+    <figure style="--w:7">
+      <div class="stage" data-scene="dawn" data-take>
+        <div class="lg-glass">
+          <div class="lg-tools" data-choose role="radiogroup" aria-label="Tool">
+            <button class="lg-tool" role="radio" aria-checked="false" aria-label="Select"><i data-icon="cursor"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="true" aria-label="Pen"><i data-icon="pen"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" aria-label="Text"><i data-icon="text"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" aria-label="Palette"><i data-icon="palette"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" aria-label="Layers"><i data-icon="layers"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" aria-label="Search"><i data-icon="search"></i></button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Tools</b><code>.lg-tools .lg-tool</code><p>They lie free, each in its own colour. The one in use becomes a drop of it. No tile, no ring.</p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage" data-scene="aurora" data-take>
+        <button class="lg-switch" role="switch" aria-checked="true" aria-label="Sound" style="--sw: 36px"></button>
+        <button class="lg-switch" role="switch" aria-checked="true" aria-label="Sync" data-hue="green" style="--sw: 36px"></button>
+        <button class="lg-switch" role="switch" aria-checked="false" aria-label="Alerts" style="--sw: 36px"></button>
+      </div>
+      <figcaption><b>Switch</b><code>.lg-switch</code><p>Hold it: the drop is squeezed towards the other side.</p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage is-stack" data-scene="lagoon" data-take>
+        <div class="lg-panel" style="display: grid; gap: 14px; width: 240px">
+          <input class="lg-range" type="range" value="64" aria-label="Volume">
+          <input class="lg-range" type="range" value="36" data-hue="pink" aria-label="Warmth">
+          <div class="lg-meter" data-hue="teal" style="--pct: 72%"><i></i></div>
+        </div>
+      </div>
+      <figcaption><b>Slider and meter</b><code>.lg-range .lg-meter</code><p>A groove in the glass and a drop that lies in it.</p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage" data-scene="viaduct" data-take>
+        <div class="lg-glass" data-choose role="radiogroup" aria-label="Colour" style="gap: 12px; padding: 12px 16px">
+          <button class="lg-gem" role="radio" aria-checked="false" aria-label="Red" style="--gem: #e63844"></button>
+          <button class="lg-gem" role="radio" aria-checked="false" aria-label="Orange" style="--gem: #ff9a3d"></button>
+          <button class="lg-gem" role="radio" aria-checked="true" aria-label="Green" style="--gem: #1fb96b"></button>
+          <button class="lg-gem" role="radio" aria-checked="false" aria-label="Blue" style="--gem: #2f6ff2"></button>
+          <button class="lg-gem" role="radio" aria-checked="false" aria-label="Violet" style="--gem: #7a45ee"></button>
+        </div>
+      </div>
+      <figcaption><b>Colour gem</b><code>.lg-gem</code><p>What you see is what is painted. Chosen, it swells and carries a pearl.</p></figcaption>
+    </figure>
+
+    <figure style="--w:5">
+      <div class="stage is-tall" data-scene="train" data-take>
+        <article class="lg-card" data-hue="violet" style="width: 320px">
+          <img src="showcase/scenes/violet.webp" alt="A violet evening over still water">
+          <div class="lg-tray">
+            <button class="lg-tray-key" aria-label="Pin"><i class="lg-bead" data-icon="pin"></i></button>
+            <button class="lg-tray-key" aria-label="Edit"><i class="lg-bead" data-icon="edit"></i></button>
+            <button class="lg-tray-key" aria-label="Delete"><i class="lg-bead" data-icon="trash"></i></button>
+          </div>
+          <div class="lg-card-foot">
+            <i class="lg-bead" data-icon="gallery" data-hue="violet" style="--bead: 24px"></i>
+            <b>Evening at Saltmarsh</b>
+            <small>1,920 × 1,200, today</small>
+          </div>
+        </article>
+      </div>
+      <figcaption><b>Card and tray</b><code>.lg-card .lg-tray</code><p>The picture runs to the edges. In its foot is half a light in the colour of its kind, never a plate in a plate.</p></figcaption>
+    </figure>
+
+    <figure style="--w:7">
+      <div class="stage is-tall is-stack" data-scene="dunes" data-take>
+        <div class="lg-toast" data-hue="green">
+          <i class="lg-bead" data-icon="check" data-hue="green"></i>
+          <span class="lg-toast-text"><b>Copied to Clipboard</b><small>1,728 × 1,080</small></span>
+          <button class="lg-key is-round" aria-label="Save" data-tip="Save"><i class="lg-bead" data-icon="download"></i></button>
+          <button class="lg-key is-round" aria-label="Edit" data-tip="Edit"><i class="lg-bead" data-icon="edit"></i></button>
+          <button class="lg-key is-round" aria-label="Pin" data-tip="Pin"><i class="lg-bead" data-icon="pin"></i></button>
+        </div>
+        <div class="lg-toast" data-hue="red">
+          <i class="lg-bead" data-icon="alert" data-hue="red"></i>
+          <span class="lg-toast-text"><b>This page can't be captured</b><small>Try another tab</small></span>
+        </div>
+      </div>
+      <figcaption><b>Toast</b><code>.lg-toast</code><p>As wide as what it says, with a breath of its outcome in the glass. <button class="link" type="button" id="toast">Send one</button></p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage is-mid" data-scene="violet" data-take>
+        <div class="lg-menu">
+          <button class="lg-row"><i class="lg-bead" data-icon="copy"></i>Copy<kbd>Ctrl C</kbd></button>
+          <button class="lg-row"><i class="lg-bead" data-icon="share"></i>Share</button>
+          <button class="lg-row"><i class="lg-bead" data-icon="folder"></i>Move to</button>
+          <button class="lg-row"><i class="lg-bead" data-icon="trash"></i>Delete</button>
+        </div>
+      </div>
+      <figcaption><b>Menu</b><code>.lg-menu .lg-row</code><p>With <code>popover</code> it swells out of the corner nearest its key.</p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage is-mid is-stack" data-scene="pines" data-take>
+        <div class="lg-panel" style="display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 268px">
+          <label class="lg-field"><i class="lg-bead" data-icon="search"></i><input type="search" placeholder="Search captures" aria-label="Search"></label>
+          <div style="display: flex; gap: 8px">
+            <button class="lg-flip" role="switch" aria-checked="true" data-hue="pink"><i class="lg-bead" data-icon="mic" data-hue="pink"></i>Voice</button>
+            <button class="lg-flip" role="switch" aria-checked="false" data-hue="sky"><i class="lg-bead" data-icon="camera"></i>Camera</button>
+          </div>
+        </div>
+      </div>
+      <figcaption><b>Field and flip</b><code>.lg-field .lg-flip</code><p>On, it is lit in its own colour. Off, it is clear and its bead sleeps.</p></figcaption>
+    </figure>
+
+    <figure style="--w:4">
+      <div class="stage is-mid is-stack" data-scene="lagoon" data-take>
+        <div class="row">
+          <span class="lg-label" data-hue="iris">1,728 × 1,080</span>
+          <span class="lg-tag" data-hue="blue">PNG</span>
+          <span class="lg-label" data-hue="slate">1.6 MB</span>
+        </div>
+        <div class="row">
+          <button class="lg-tick" role="checkbox" aria-checked="true" aria-label="First"></button>
+          <button class="lg-tick" role="checkbox" aria-checked="true" aria-label="Second" data-hue="green"></button>
+          <button class="lg-tick" role="checkbox" aria-checked="false" aria-label="Third"></button>
+          <span class="lg-dots" data-hue="iris" role="img" aria-label="Waiting" style="margin-left: 18px"><i></i><i></i><i></i></span>
+        </div>
+      </div>
+      <figcaption><b>Label, tag, tick, waiting</b><code>.lg-label .lg-tag .lg-tick .lg-dots</code><p>Waiting is three drops that hop, never a line of text that flashes by.</p></figcaption>
+    </figure>
+  </div>
+</section>
+
+<section id="motion" class="wide">
+  <div class="head">
+    <h2>It moves like jelly.</h2>
+    <p>It runs a little past, comes back, and is still. Pressed flat it gets wider, pulled along it gets thinner. Pull the two drops apart.</p>
+  </div>
+  <div class="stage pull" data-scene="aurora" id="pull">
+    <svg aria-hidden="true"><defs><linearGradient id="pull-g" gradientUnits="userSpaceOnUse"><stop stop-color="#8e6bf4"/><stop offset="1" stop-color="#ef5a9a"/></linearGradient></defs><path fill="url(#pull-g)"/></svg>
+    <div class="drop" data-hue="violet" tabindex="0" role="button" aria-label="A violet drop. Move it with the arrow keys." data-lively><i class="lg-bead" data-icon="sparkle"></i></div>
+    <div class="drop" data-hue="pink" tabindex="0" role="button" aria-label="A pink drop. Move it with the arrow keys." data-lively><i class="lg-bead" data-icon="heart" data-hue="pink"></i></div>
+  </div>
+  <div class="springs" id="springs">
+    <div class="spring" data-curve="JELLY"><div><b>Jelly</b><code>--lg-jelly</code><p>Keys, knobs, drops. About a tenth over.</p></div><svg viewBox="0 -14 200 128" aria-hidden="true"></svg><div class="track"><i class="lg-bead" data-hue="pink"></i></div></div>
+    <div class="spring" data-curve="JELLY_BIG"><div><b>Jelly, big</b><code>--lg-jelly-big</code><p>Cards and panels. The same swing would be too much at that size.</p></div><svg viewBox="0 -14 200 128" aria-hidden="true"></svg><div class="track"><i class="lg-bead" data-hue="violet"></i></div></div>
+    <div class="spring" data-curve="SPRING"><div><b>Spring</b><code>--lg-spring</code><p>Sizes, words, positions: what has to land in place.</p></div><svg viewBox="0 -14 200 128" aria-hidden="true"></svg><div class="track"><i class="lg-bead" data-hue="iris"></i></div></div>
+    <div class="spring" data-curve="FLOW"><div><b>Flow</b><code>--lg-flow</code><p>Surfaces that open or fold. They go there and stop, and never swing.</p></div><svg viewBox="0 -14 200 128" aria-hidden="true"></svg><div class="track"><i class="lg-bead" data-hue="teal"></i></div></div>
+  </div>
+  <div class="keys"><button class="lg-main is-large" data-hue="pink" type="button" id="run"><i class="lg-lens" data-icon="play"></i><span>Run them</span></button></div>
+</section>
+
+<section id="icons" class="wide">
+  <div class="head">
+    <h2>Seventy icons. Each moves for what it is.</h2>
+    <p>Lids lift, arrows travel, pens write. Point at one to see it, press it to copy it.</p>
+    <div class="lg-seg" role="radiogroup" aria-label="Coat" id="coat">
+      <button role="radio" aria-checked="true" value="bead">On a bead</button>
+      <button role="radio" aria-checked="false" value="own">In two tones</button>
+      <button role="radio" aria-checked="false" value="ink">In ink</button>
+    </div>
+  </div>
+  <div class="icons" id="set"></div>
+  <div class="hues">
+    <h3>Fourteen colours, one meaning each</h3>
+    <div id="hues" data-melt style="--bead: 46px; --melt-gap: 20px"></div>
+  </div>
+</section>
+
+<section id="rules" class="wide">
+  <div class="head">
+    <h2>Six rules that keep it glass.</h2>
+    <p>Most liquid glass turns cheap in the same few ways. Each of these was a mistake once.</p>
+  </div>
+  <div class="rules">
+    <div class="rule">
+      <h3>Only what is on glows</h3>
+      <p>A key that merely does something has no light in it. If all of them glow, nothing is on.</p>
+      <div class="pair">
+        <div class="stage" data-scene="violet" data-verdict="yes"><div class="lg-glass"><button class="lg-key is-round" aria-label="Sound"><i class="lg-bead" data-icon="sound"></i></button><button class="lg-key is-round" aria-label="Voice" aria-pressed="true" data-hue="pink"><i class="lg-bead" data-icon="mic" data-hue="pink"></i></button><button class="lg-key is-round" aria-label="Film"><i class="lg-bead" data-icon="film"></i></button></div></div>
+        <div class="stage" data-scene="violet" data-verdict="no"><div class="lg-glass" inert><span class="bad-glow" style="--c:#2a5cf0"><i class="lg-bead" data-icon="sound"></i></span><span class="bad-glow" style="--c:#ea3a88"><i class="lg-bead" data-icon="mic" data-hue="pink"></i></span><span class="bad-glow" style="--c:#ef6414"><i class="lg-bead" data-icon="film"></i></span></div></div>
+      </div>
+    </div>
+    <div class="rule">
+      <h3>Where you are is clear</h3>
+      <p>A tab is a place, not a switch. It gets the brightest glass and no colour, so it never looks like something that is on.</p>
+      <div class="pair">
+        <div class="stage" data-scene="lagoon" data-verdict="yes"><div class="lg-glass"><div class="lg-seg" role="radiogroup" aria-label="Period"><button role="radio" aria-checked="true">Day</button><button role="radio" aria-checked="false">Week</button></div></div></div>
+        <div class="stage" data-scene="lagoon" data-verdict="no"><div class="bad-seg" inert><span>Day</span><span>Week</span></div></div>
+      </div>
+    </div>
+    <div class="rule">
+      <h3>No box in a box</h3>
+      <p>A rimmed plate on a card makes everything heavy and the picture small. Put the name on the picture's own softened foot.</p>
+      <div class="pair">
+        <div class="stage" data-scene="pines" data-verdict="yes"><article class="lg-card" data-hue="orange"><img src="showcase/scenes/dunes.webp" alt=""><div class="lg-card-foot"><b>Dunes</b></div></article></div>
+        <div class="stage" data-scene="pines" data-verdict="no"><div class="bad-card" inert><img src="showcase/scenes/dunes.webp" alt=""><div><b>Dunes</b></div></div></div>
+      </div>
+    </div>
+    <div class="rule">
+      <h3>The icon becomes the drop</h3>
+      <p>Never a square tile or a ring behind what is chosen. The sign itself swells into a drop of its own colour.</p>
+      <div class="pair">
+        <div class="stage" data-scene="dawn" data-verdict="yes"><div class="lg-glass"><div class="lg-tools" data-choose role="radiogroup" aria-label="Tool"><button class="lg-tool" role="radio" aria-checked="false" aria-label="Edit"><i data-icon="edit"></i></button><button class="lg-tool" role="radio" aria-checked="true" aria-label="Palette"><i data-icon="palette"></i></button><button class="lg-tool" role="radio" aria-checked="false" aria-label="Text"><i data-icon="text"></i></button></div></div></div>
+        <div class="stage" data-scene="dawn" data-verdict="no"><div class="lg-glass" inert><span class="bad-tool"><i data-icon="edit"></i></span><span class="bad-tool is-on"><i data-icon="palette"></i></span><span class="bad-tool"><i data-icon="text"></i></span></div></div>
+      </div>
+    </div>
+    <div class="rule">
+      <h3>Colour lies in the glass</h3>
+      <p>The main key starts from the clear pane. A solid fill with a shine on top hides the light, and then it is only a button.</p>
+      <div class="pair">
+        <div class="stage" data-scene="dunes" data-verdict="yes"><button class="lg-main" data-hue="iris"><i class="lg-lens" data-icon="download"></i><span>Save</span></button></div>
+        <div class="stage" data-scene="dunes" data-verdict="no"><span class="bad-main" inert>Save</span></div>
+      </div>
+    </div>
+    <div class="rule">
+      <h3>Glass needs something behind it</h3>
+      <p>On flat grey there is nothing to bend. Lay a picture, a page or a field of colour under it first.</p>
+      <div class="pair">
+        <div class="stage" data-scene="train" data-verdict="yes"><div class="lg-glass"><button class="lg-key"><i class="lg-bead" data-icon="share"></i>Share</button></div></div>
+        <div class="stage is-grey" data-verdict="no"><div class="lg-glass" inert><button class="lg-key"><i class="lg-bead" data-icon="share"></i>Share</button></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="use" class="wide">
+  <div class="head">
+    <h2>Put it in your project.</h2>
+    <p>Plain files. They work in a static page, and in React, Vue or Svelte all the same, because everything is a class and an attribute.</p>
+  </div>
+  <div class="steps">
+    <div>
+      <h3>Add the files</h3>
+      <p>The stylesheet is all you need. The script adds the press, the gliding drop, tooltips and toasts. The icons are their own pair.</p>
+      <div class="code" data-theme="dark"><pre id="s1" tabindex="0">&lt;link rel="stylesheet" href="liquid-glass.css"&gt;
+&lt;link rel="stylesheet" href="liquid-glass-icons.css"&gt;
+&lt;script src="liquid-glass.js" defer&gt;&lt;/script&gt;
+&lt;script src="liquid-glass-icons.js" defer&gt;&lt;/script&gt;</pre><button class="lg-key is-round" type="button" data-copy="#s1" aria-label="Copy" data-tip="Copy"><i class="lg-bead" data-icon="copy"></i></button></div>
+    </div>
+    <div>
+      <h3>Lay glass on something</h3>
+      <p>The theme follows the system. <code>data-theme</code> pins it, on the page or on one corner of it.</p>
+      <div class="code" data-theme="dark"><pre id="s2" tabindex="0">&lt;body class="lg-canvas"&gt;
+  &lt;div class="lg-glass"&gt;
+    &lt;button class="lg-main" data-hue="iris"&gt;
+      &lt;i class="lg-lens" data-icon="copy"&gt;&lt;/i&gt;
+      &lt;span&gt;Copy&lt;/span&gt;
+    &lt;/button&gt;
+  &lt;/div&gt;
+&lt;/body&gt;</pre><button class="lg-key is-round" type="button" data-copy="#s2" aria-label="Copy" data-tip="Copy"><i class="lg-bead" data-icon="copy"></i></button></div>
+    </div>
+    <div>
+      <h3>Or hand it to your coding agent</h3>
+      <p><a href="https://github.com/arsalan06106/liquid-glass-html-css/blob/main/DESIGN.md">DESIGN.md</a> is the whole language on one page: tokens, recipes, rules and mistakes. Paste this into your agent.</p>
+      <div class="code" data-theme="dark"><pre id="s3" tabindex="0" class="is-words">Restyle this project in the Liquid Glass design language.
+Read https://raw.githubusercontent.com/arsalan06106/liquid-glass-html-css/main/DESIGN.md first and keep to its rules.
+Copy liquid-glass.css, liquid-glass.js and the two icon files from that repo, use their classes, and write no glass, shadow or easing of your own.</pre><button class="lg-key is-round" type="button" data-copy="#s3" aria-label="Copy" data-tip="Copy"><i class="lg-bead" data-icon="copy"></i></button></div>
+    </div>
+  </div>
+</section>
+
+<section id="real" class="wide">
+  <div class="head">
+    <h2>See it in real action.</h2>
+    <p>This language was made for SwiftSelect, a free Chrome extension that captures, records and keeps anything on a page. There it lies on every website there is, light or dark, and has to hold.</p>
+    <div class="keys">
+      <a class="lg-main is-large" data-hue="iris" href="https://chromewebstore.google.com/detail/swiftselect-capture-copy/aboceojignbeaclebdpjjgkocmdldoec"><i class="lg-lens" data-icon="download"></i><span>Add SwiftSelect to Chrome</span></a>
+      <a class="lg-key is-free is-tall" href="https://github.com/arsalan06106/SwiftSelect-capture-copy-download-screenshots"><i class="lg-bead" data-icon="code"></i>SwiftSelect on GitHub</a>
+    </div>
+  </div>
+  <div class="real">
+    <img src="showcase/swiftselect/copied.webp" width="1280" height="800" loading="lazy" alt="SwiftSelect's toolbar over a page, and its message after a capture">
+    <img src="showcase/swiftselect/clipboard.webp" width="1280" height="800" loading="lazy" alt="SwiftSelect's clipboard and gallery">
+    <img src="showcase/swiftselect/studio.webp" width="1280" height="800" loading="lazy" alt="SwiftSelect's studio covering private details in a capture">
+  </div>
+</section>
+</main>
+
+<footer class="wide">
+  <p>Apache 2.0. Use it, change it, sell what you make with it. SwiftSelect's name, logo and pictures are not part of that.</p>
+  <p><a href="https://github.com/arsalan06106/liquid-glass-html-css">Source</a> <a href="https://github.com/arsalan06106/liquid-glass-html-css/blob/main/DESIGN.md">Design reference</a> <a href="v1/liquid-glass-showcase.html">The first version</a></p>
+</footer>
+
+<script src="liquid-glass.js"></script>
+<script src="showcase/showcase.js"></script>
+<script src="liquid-glass-icons.js"></script>
+</body>
+</html>

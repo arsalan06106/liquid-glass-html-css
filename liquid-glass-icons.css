@@ -1,0 +1,210 @@
+/* ==========================================================================
+   Liquid Glass · icons: coats and motion. The drawings: liquid-glass-icons.js
+
+   Three coats
+     <i class="lg-bead" data-icon="copy"></i>   white on a bead: nearly always
+     <i data-icon="copy"></i>                   in its own two colours
+     <i class="is-ink" data-icon="copy"></i>    in the colour of the words
+
+   An icon moves for what it is, when the key, row or link it lies in is under
+   the pointer or has the keyboard: lids lift, arrows travel, pens write.
+   data-lively makes anything else do it; .is-playing does it once.
+   ========================================================================== */
+[data-icon]:not(.lg-bead, .lg-lens) { display: contents; }
+.lg-icon {
+  display: block;
+  flex: none;
+  width: 1.25em;
+  height: 1.25em;
+  overflow: visible;
+  fill: none;
+  stroke: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* body, mark on it, paler piece behind; each filled or as a line */
+.lg-icon .ga { stop-color: var(--hue-a); }
+.lg-icon .gb { stop-color: var(--hue-b); }
+.lg-icon .i2 { fill: var(--i-mark, #fff); }
+.lg-icon .i2s { stroke: var(--i-mark, #fff); }
+.lg-icon .i3 { fill: var(--hue-a); opacity: 0.68; }
+.lg-icon .i3s { stroke: var(--hue-a); opacity: 0.78; }
+.lg-icon .i1.is-mid { opacity: 0.75; }
+.lg-icon .i1o { stroke-width: 1.4; }
+.lg-icon .i1o2 { stroke-width: 2.6; }
+
+.lg-icon.is-white .i1 { fill: #fff; }
+.lg-icon.is-white :is(.i1s, .i1o2) { stroke: #fff; }
+.lg-icon.is-white .i1o { stroke: var(--hue-b); }
+.lg-icon.is-white .i2 { fill: var(--hue-b); }
+.lg-icon.is-white .i2s { stroke: var(--hue-b); }
+.lg-icon.is-white .i3 { fill: #fff; opacity: 0.62; }
+.lg-icon.is-white .i3s { stroke: #fff; opacity: 0.7; }
+
+.lg-icon.is-ink .i1 { fill: currentColor; }
+.lg-icon.is-ink :is(.i1s, .i1o, .i1o2) { stroke: currentColor; }
+.lg-icon.is-ink .i2 { fill: var(--i-paper, #fff); }
+.lg-icon.is-ink .i2s { stroke: var(--i-paper, #fff); }
+.lg-icon.is-ink .i3 { fill: currentColor; opacity: 0.32; }
+.lg-icon.is-ink .i3s { stroke: currentColor; opacity: 0.4; }
+
+/* A tool that is in use: its sign turns white on its bead */
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > .lg-icon { --i-mark: var(--hue-b); }
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > .lg-icon :is(.ga, .gb) { stop-color: #fff; }
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > .lg-icon .i3 { fill: #fff; }
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > .lg-icon .i3s { stroke: #fff; }
+/* A star that is not given yet is only an outline */
+[aria-pressed="false"] > .lg-bead > .lg-icon[data-i="star"] .i1 { fill: none; stroke: #fff; stroke-width: 2.4; }
+
+/* Every part swings; a full turn takes its time. */
+.lg-icon g {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--lg-t-jelly) var(--lg-jelly), opacity var(--lg-t-3) var(--lg-ease);
+}
+.lg-icon:is([data-i="recent"], [data-i="timer"]) .i-hand { transform-box: view-box; transform-origin: 12px 12.2px; transition-duration: var(--lg-t-6); }
+.lg-icon[data-i="timer"] .i-hand { transform-origin: 12px 13.3px; }
+.lg-icon[data-i="reload"] .i-spin { transform-box: view-box; transform-origin: 12px 12.4px; transition-duration: var(--lg-t-6); }
+.lg-icon[data-i="settings"] .i-gear { transition-duration: var(--lg-t-6); }
+.lg-icon[data-i="trash"] .i-lid { transform-origin: 8% 100%; }
+.lg-icon :is(.i-pen, .i-tip) { transform-origin: 0% 100%; }
+.lg-icon[data-i="cursor"] .i-tip { transform-origin: 0% 0%; }
+.lg-icon[data-i="folder"] .i-front { transform-origin: 50% 100%; }
+.lg-icon :is(.i-bubble, .i-ring, .i-beat) { transform-origin: 40% 90%; }
+.lg-icon[data-i="bell"] .i-ring { transform-origin: 50% 0%; }
+.lg-icon[data-i="unlock"] .i-shackle { transform-origin: 0% 100%; }
+.lg-icon[data-i="bulb"] .i-lamp { transform-origin: 50% 100%; }
+.lg-icon[data-i="book"] .i-l { transform-origin: 100% 50%; }
+.lg-icon[data-i="book"] .i-r { transform-origin: 0% 50%; }
+.lg-icon[data-i="film"] .i-lens { transform-origin: 0% 50%; }
+
+@keyframes lg-i-blink { 0%, 100% { transform: scaleY(1); } 42%, 50% { transform: scaleY(0.08); } }
+@keyframes lg-i-look { 0%, 100% { transform: translate(0); } 30% { transform: translate(-2px, 0); } 65% { transform: translate(2px, -0.4px); } }
+@keyframes lg-i-drop { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(-2.4px) scale(0.94, 1.08); } 52% { transform: translateY(3px) scale(1.1, 0.9); } 76% { transform: translateY(-0.8px); } }
+@keyframes lg-i-rise { 0%, 100% { transform: translateY(0); } 30% { transform: translateY(2px) scale(1.08, 0.9); } 52% { transform: translateY(-3.4px) scale(0.92, 1.1); } 76% { transform: translateY(0.8px); } }
+@keyframes lg-i-catch { 0%, 42%, 100% { transform: scale(1); } 56% { transform: translateY(1.2px) scale(1.12, 0.8); } 76% { transform: scale(0.97, 1.08); } }
+@keyframes lg-i-squash { 0%, 100% { transform: scale(1); } 22% { transform: scale(1.14, 0.84); } 48% { transform: scale(0.92, 1.12); } 72% { transform: scale(1.04, 0.97); } }
+@keyframes lg-i-wiggle { 0%, 100% { transform: rotate(0); } 18% { transform: rotate(-13deg); } 42% { transform: rotate(10deg); } 66% { transform: rotate(-6deg); } 84% { transform: rotate(3deg); } }
+@keyframes lg-i-write { 0%, 100% { transform: translate(0); } 22% { transform: translate(-1px, -1px) rotate(-9deg); } 50% { transform: translate(1.4px, 0.4px) rotate(5deg); } 76% { transform: translate(3px, 0) rotate(-4deg); } }
+@keyframes lg-i-ink { from { transform: scaleX(0); } }
+@keyframes lg-i-hop { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-2.6px); } 68% { transform: translateY(0.7px); } }
+@keyframes lg-i-beat { 0%, 100% { transform: scale(1); } 18% { transform: scale(1.16); } 34% { transform: scale(0.96); } 52% { transform: scale(1.1); } 74% { transform: scale(0.99); } }
+@keyframes lg-i-pulse { 0%, 100% { transform: scale(1); } 34% { transform: scale(0.62); } 66% { transform: scale(1.16); } }
+@keyframes lg-i-stick { 0%, 100% { transform: translate(0); } 34% { transform: translateY(-3.4px) rotate(9deg); } 54% { transform: translateY(1.4px) scale(1.06, 0.9); } 76% { transform: translateY(-0.4px); } }
+@keyframes lg-i-check { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
+@keyframes lg-i-wave { 0%, 100% { opacity: 1; transform: scale(1); } 40% { opacity: 0.15; transform: scale(0.7); } }
+
+:is(:is(a, button, summary, label, [role="button"], [role="tab"], [role="radio"], [role="switch"], [role="menuitem"], [data-lively]):is(:hover, :focus-visible), .is-playing) {
+  /* Looking and taking */
+  .lg-icon[data-i="region"] .i-tl { transform: translate(-1.5px, -1.5px); }
+  .lg-icon[data-i="region"] .i-tr { transform: translate(1.5px, -1.5px); }
+  .lg-icon[data-i="region"] .i-br { transform: translate(1.5px, 1.5px); }
+  .lg-icon[data-i="region"] .i-bl { transform: translate(-1.5px, 1.5px); }
+  .lg-icon[data-i="region"] .i-core { transform: scale(1.22); }
+  .lg-icon[data-i="visible"] .i-lid { animation: lg-i-blink 420ms var(--lg-ease); }
+  .lg-icon[data-i="visible"] .i-iris { animation: lg-i-look 900ms ease-in-out 260ms; }
+  .lg-icon[data-i="text"] .i-cap { transform: translateY(-1px) scaleX(1.1); }
+  .lg-icon[data-i="text"] .i-stem { transform: scaleY(1.06); }
+  .lg-icon[data-i="text"] .i-lines { transform: translateX(1.2px); }
+  .lg-icon[data-i="reload"] .i-spin { transform: rotate(360deg); }
+  .lg-icon[data-i="link"] .i-l { transform: translateX(1.2px); }
+  .lg-icon[data-i="link"] .i-r { transform: translateX(-1.2px); }
+  .lg-icon:is([data-i="recent"], [data-i="timer"]) .i-hand { transform: rotate(360deg); }
+  .lg-icon[data-i="timer"] .i-knob { transform: translateY(1.3px); }
+  .lg-icon:is([data-i="record"], [data-i="film"], [data-i="camera"]) .i-core { animation: lg-i-pulse 760ms ease-in-out; }
+  .lg-icon[data-i="film"] .i-lens { transform: scaleX(1.14) translateX(0.5px); }
+  .lg-icon:is([data-i="edit"], [data-i="pen"]) .i-pen { animation: lg-i-write 820ms ease-in-out; }
+  .lg-icon[data-i="convert"] .i-r { transform: translateX(2px); }
+  .lg-icon[data-i="convert"] .i-l { transform: translateX(-2px); }
+  .lg-icon[data-i="gallery"] .i-sun { transform: translate(0.8px, -1.3px) scale(1.24); }
+  .lg-icon[data-i="gallery"] .i-hills { transform: translateY(0.8px) scaleX(1.06); }
+  .lg-icon[data-i="clipboard"] .i-clip { transform: translateY(-1.3px) scaleX(1.1); }
+  .lg-icon[data-i="clipboard"] .i-sheet { transform: rotate(-4deg); }
+  .lg-icon[data-i="search"] .i-glass { transform: rotate(-14deg) scale(1.08); }
+  .lg-icon[data-i="voice"] :is(.i-a, .i-b, .i-c, .i-d) { animation: lg-i-squash 620ms ease-in-out; }
+  .lg-icon[data-i="voice"] .i-b { animation-delay: 60ms; }
+  .lg-icon[data-i="voice"] .i-c { animation-delay: 120ms; }
+  .lg-icon[data-i="voice"] .i-d { animation-delay: 180ms; }
+
+  /* Library */
+  .lg-icon[data-i="folder"] .i-front { transform: skewX(-9deg) scaleY(0.86); }
+  .lg-icon[data-i="folder"] .i-back { transform: translateY(-0.8px); }
+  .lg-icon:is([data-i="star"], [data-i="sparkle"]) .i-star { transform: rotate(72deg) scale(1.1); }
+  .lg-icon:is([data-i="sparkle"], [data-i="moon"]) .i-spark { animation: lg-i-pulse 900ms ease-in-out; }
+  .lg-icon[data-i="grid"] :is(.i-a, .i-b, .i-c, .i-d) { animation: lg-i-squash 620ms ease-in-out both; }
+  .lg-icon[data-i="grid"] .i-b { animation-delay: 60ms; }
+  .lg-icon[data-i="grid"] .i-d { animation-delay: 120ms; }
+  .lg-icon[data-i="grid"] .i-c { animation-delay: 180ms; }
+  .lg-icon[data-i="list"] :is(.i-a, .i-b, .i-c) { transform: translateX(1.6px); }
+  .lg-icon[data-i="list"] .i-b { transition-delay: 50ms; }
+  .lg-icon[data-i="list"] .i-c { transition-delay: 100ms; }
+  .lg-icon[data-i="globe"] .i-turn { animation: lg-i-turn 700ms ease-in-out; }
+  .lg-icon:is([data-i="check"], [data-i="shield"]) .i-check path { stroke-dasharray: 26; animation: lg-i-check 420ms var(--lg-ease); }
+
+  /* Words are written, line after line. */
+  .lg-icon:is([data-i="words"], [data-i="file"]) :is(.i-a, .i-b, .i-c) { transform-origin: 0% 50%; animation: lg-i-ink 460ms var(--lg-spring) backwards; }
+  .lg-icon:is([data-i="words"], [data-i="file"]) .i-b { animation-delay: 130ms; }
+  .lg-icon[data-i="words"] .i-c { animation-delay: 260ms; }
+  .lg-icon[data-i="code"] .i-l { transform: translateX(-1.5px); }
+  .lg-icon[data-i="code"] .i-r { transform: translateX(1.5px); }
+
+  /* What is done with things */
+  .lg-icon[data-i="copy"] .i-back { transform: translate(-1.3px, -1.3px) rotate(-5deg); }
+  .lg-icon[data-i="copy"] .i-front { transform: translate(0.8px, 0.8px) rotate(3deg); }
+  .lg-icon[data-i="download"] .i-arrow { animation: lg-i-drop 760ms ease-in-out; }
+  .lg-icon:is([data-i="upload"], [data-i="share"]) .i-arrow { animation: lg-i-rise 760ms ease-in-out; }
+  .lg-icon[data-i="download"] .i-tray { animation: lg-i-catch 760ms ease-in-out; }
+  .lg-icon[data-i="external"] .i-arrow { transform: translate(1.5px, -1.5px); }
+  .lg-icon[data-i="chat"] .i-lines { transform: translateY(1px); }
+  .lg-icon[data-i="trash"] .i-lid { transform: translate(-0.6px, -1.8px) rotate(-16deg); }
+  .lg-icon[data-i="trash"] .i-bin { transform: scale(1.03, 0.97); }
+  .lg-icon[data-i="pin"] .i-pin { animation: lg-i-stick 760ms ease-in-out; }
+  .lg-icon:is([data-i="close"], [data-i="plus"]) .i-x { transform: rotate(90deg); }
+  .lg-icon[data-i="lock"] .i-shackle { transform: translateY(-1.6px); }
+  .lg-icon[data-i="unlock"] .i-shackle { transform: rotate(-14deg) translateY(-0.8px); }
+  .lg-icon[data-i="eyeOff"] .i-slash path { stroke-dasharray: 26; animation: lg-i-check 420ms var(--lg-ease); }
+  .lg-icon[data-i="sound"] .i-a { animation: lg-i-wave 620ms ease-in-out; }
+  .lg-icon[data-i="sound"] .i-b { animation: lg-i-wave 620ms ease-in-out 110ms; }
+  .lg-icon[data-i="play"] .i-play { transform: translateX(0.8px) scale(1.08); }
+  .lg-icon[data-i="pause"] .i-a { transform: scaleY(0.84); }
+  .lg-icon[data-i="pause"] .i-b { transform: scaleY(1.06); }
+
+  /* Signs */
+  .lg-icon[data-i="chevron"] .i-go { transform: translateY(1.6px); }
+  .lg-icon[data-i="prev"] .i-go { transform: translateX(-1.8px); }
+  .lg-icon[data-i="next"] .i-go { transform: translateX(1.8px); }
+  .lg-icon:is([data-i="more"], [data-i="chat"]) :is(.i-a, .i-b, .i-c) { animation: lg-i-hop 560ms ease-in-out; }
+  .lg-icon:is([data-i="more"], [data-i="chat"]) .i-b { animation-delay: 80ms; }
+  .lg-icon:is([data-i="more"], [data-i="chat"]) .i-c { animation-delay: 160ms; }
+  .lg-icon[data-i="info"] .i-dot { animation: lg-i-hop 560ms ease-in-out; }
+  .lg-icon :is(.i-shake, .i-ring) { animation: lg-i-wiggle 680ms ease-in-out; }
+
+  /* Around the house */
+  .lg-icon[data-i="settings"] .i-gear { transform: rotate(135deg); }
+  .lg-icon[data-i="sliders"] .i-a { transform: translateX(-5.4px); }
+  .lg-icon[data-i="sliders"] .i-b { transform: translateX(5.4px); }
+  .lg-icon[data-i="heart"] .i-beat { animation: lg-i-beat 820ms ease-in-out; }
+  .lg-icon[data-i="mail"] .i-flap { transform: translateY(1.2px) scaleY(1.24); }
+  .lg-icon[data-i="bulb"] .i-lamp { animation: lg-i-squash 640ms ease-in-out; }
+  .lg-icon[data-i="book"] .i-l { transform: scaleX(0.86) skewY(3deg); }
+  .lg-icon[data-i="book"] .i-r { transform: scaleX(0.86) skewY(-3deg); }
+  .lg-icon[data-i="minus"] .i-x { transform: scaleX(0.72); }
+  .lg-icon[data-i="sun"] .i-rays { transform: rotate(45deg) scale(1.08); }
+  .lg-icon[data-i="sun"] .i-core { transform: scale(1.14); }
+  .lg-icon[data-i="moon"] .i-moon { transform: rotate(-18deg); }
+  .lg-icon[data-i="shield"] .i-shield { animation: lg-i-squash 640ms ease-in-out; }
+  .lg-icon[data-i="mic"] .i-stand { transform: translateY(0.9px); }
+
+  /* Tools do their work in miniature */
+  .lg-icon[data-i="cursor"] .i-tip { transform: translate(1.2px, 1.2px) scale(0.92) rotate(-6deg); }
+  .lg-icon[data-i="layers"] .i-a { transform: translateY(-1.7px); }
+  .lg-icon[data-i="layers"] .i-c { transform: translateY(1.7px); }
+  .lg-icon[data-i="palette"] .i-turn { transform: rotate(-32deg); }
+  .lg-icon[data-i="undo"] .i-turn { transform: rotate(-24deg); }
+  .lg-icon[data-i="redo"] .i-turn { transform: rotate(24deg); }
+}
+@keyframes lg-i-turn { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(0.1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lg-icon * { animation: none !important; transition: none !important; }
+}

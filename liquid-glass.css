@@ -1,0 +1,1317 @@
+/* ==========================================================================
+   Liquid Glass · one stylesheet, no build, no dependencies
+   https://github.com/arsalan06106/liquid-glass-html-css
+
+   The design language of SwiftSelect, lifted out so any project can wear it.
+
+     GLASS   every surface: a clear body, a frost, a lit rim
+     JELLY   every motion: runs a little past, comes back, is still
+     BEADS   every sign: solid white on a drop of its own colour
+     LIGHT   only what is on: half a glow in the foot of clear glass
+
+     1. Tokens            6. Controls      switch, slider, tick, gem, meter,
+     2. Colours                            flip, field
+     3. Surfaces          7. On pictures   tray, card, labels
+     4. Keys              8. Floating      toast, menu, tooltip
+     5. Choosing          9. Small things  dots, pin, neck
+        options, dock    10. Calm          reduced motion, forced colours
+
+   Theme    follows the system. Pin it with data-theme="light" or "dark" on
+            <html>, or on any element to give one corner of a page its own.
+   Colour   data-hue="iris" on a part. Your own: --hue-a (light) and
+            --hue-b (deep) in its style.
+   Motion   liquid-glass.js adds the press, the gliding drop, tooltips and
+            toasts. Without it everything still looks and works as it should.
+   ========================================================================== */
+
+/* ── 1. Tokens ─────────────────────────────────────────────────────────── */
+:root {
+  /* Shape: things you press are round, things that hold words are soft. */
+  --lg-r-key: 999px;
+  --lg-dock: 54px; /* how tall a dock is */
+  --lg-r-tip: 14px;
+  --lg-r-float: 22px;
+  --lg-r-card: 24px;
+  --lg-r-panel: 28px;
+
+  /* Size */
+  --lg-key: 40px;
+  --lg-key-small: 32px;
+  --lg-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+
+  /* Motion. The three springs are one damped oscillator at 0.6, 0.7 and 0.8:
+     jelly for small things, jelly-big for large ones, spring for what has to
+     land in place. Flow never passes its end: for surfaces that open or fold. */
+  --lg-jelly: linear(0, 0.04, 0.139, 0.273, 0.42, 0.567, 0.701, 0.817, 0.912, 0.985, 1.037, 1.071, 1.089, 1.095, 1.092, 1.083, 1.071, 1.057, 1.043, 1.03, 1.019, 1.009, 1.002, 0.997, 0.994, 0.992, 0.991, 0.991, 0.992, 0.993, 0.994, 0.996, 1);
+  --lg-jelly-big: linear(0, 0.03, 0.106, 0.21, 0.327, 0.446, 0.561, 0.665, 0.756, 0.834, 0.897, 0.946, 0.984, 1.011, 1.029, 1.04, 1.045, 1.046, 1.044, 1.04, 1.035, 1.03, 1.024, 1.019, 1.015, 1.011, 1.007, 1.004, 1.002, 1, 0.999, 0.999, 1);
+  --lg-spring: linear(0, 0.024, 0.086, 0.171, 0.267, 0.366, 0.464, 0.555, 0.639, 0.713, 0.776, 0.83, 0.875, 0.912, 0.941, 0.964, 0.981, 0.994, 1.003, 1.009, 1.012, 1.014, 1.015, 1.015, 1.014, 1.013, 1.011, 1.01, 1.008, 1.007, 1.006, 1.005, 1);
+  --lg-flow: cubic-bezier(0.26, 0.82, 0.14, 1);
+  --lg-ease: cubic-bezier(0.2, 0, 0, 1);
+  --lg-rise: cubic-bezier(0.2, 0.7, 0.3, 1);
+  --lg-fall: cubic-bezier(0.5, 0, 0.9, 0.5);
+  --lg-t-jelly: 620ms;
+  --lg-t-1: 100ms; /* press, colour */
+  --lg-t-2: 160ms; /* hover */
+  --lg-t-3: 240ms; /* toggles */
+  --lg-t-4: 360ms; /* panels */
+  --lg-t-6: 840ms; /* one full turn */
+}
+
+/* Light */
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+  --lg-ink: #14162a;
+  --lg-ink-soft: rgb(20 22 42 / 0.7);
+  --lg-accent: #2a5cf0;
+
+  /* The glass. Three parts, always together: body, frost, rim. */
+  --lg-body: rgb(255 255 255 / 0.24);
+  --lg-body-panel: rgb(255 255 255 / 0.42);
+  --lg-frost: blur(20px) saturate(180%);
+  --lg-frost-panel: blur(26px) saturate(200%);
+  --lg-rim:
+    inset 0 0 0 1px rgb(255 255 255 / 0.1),
+    inset 1.8px 3px 0 -2px rgb(255 255 255 / 0.9),
+    inset -2px -2px 0 -2px rgb(255 255 255 / 0.8),
+    inset -3px -8px 1px -6px rgb(255 255 255 / 0.6),
+    inset -0.3px -1px 4px 0 rgb(0 0 0 / 0.12),
+    inset -1.5px 2.5px 0 -2px rgb(0 0 0 / 0.2),
+    inset 0 3px 4px -2px rgb(0 0 0 / 0.2),
+    inset 2px -6.5px 1px -4px rgb(0 0 0 / 0.1);
+  --lg-lift: 0 1px 5px rgb(0 0 0 / 0.1), 0 6px 16px rgb(0 0 0 / 0.08);
+  /* A breath of colour across it, so white glass is never grey */
+  --lg-wash: linear-gradient(110deg, rgb(91 155 255 / 0.18), rgb(177 138 255 / 0.11) 50%, rgb(255 134 186 / 0.14));
+
+  /* Panes: pieces of the same glass lying on glass. No frost of their own. */
+  --lg-pane: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.5), rgb(255 255 255 / 0.08) 68%), linear-gradient(rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.2));
+  --lg-pane-hot: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.72), rgb(255 255 255 / 0.2) 72%), linear-gradient(rgb(255 255 255 / 0.32), rgb(255 255 255 / 0.32));
+  --lg-sheet: linear-gradient(rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.14));
+  --lg-pane-edge: var(--lg-rim), 0 1px 3px rgb(16 20 40 / 0.08), 0 6px 14px -8px rgb(16 20 40 / 0.22);
+  --lg-pane-edge-hot: var(--lg-rim), 0 1px 4px rgb(16 20 40 / 0.1), 0 10px 20px -9px rgb(16 20 40 / 0.32);
+
+  /* A groove that something runs in, and the drop that runs in it */
+  --lg-well: linear-gradient(rgb(38 56 130 / 0.2), rgb(38 56 130 / 0.08));
+  --lg-well-edge: inset 0 2px 3px -1px rgb(24 34 90 / 0.28), inset 0 0 0 0.5px rgb(20 24 50 / 0.1), inset 0 -1.5px 1px -1px rgb(255 255 255 / 0.85), 0 1px 0 rgb(255 255 255 / 0.4);
+  --lg-drop: radial-gradient(72% 46% at 50% 102%, rgb(255 255 255 / 0.95), transparent), radial-gradient(80% 52% at 50% 0%, #fff 24%, transparent), linear-gradient(#fcfcfe, #e6e9f2);
+  --lg-drop-edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.9), inset 0 -3px 4px -2px rgb(18 22 44 / 0.2), 0 0 0 0.5px rgb(20 28 70 / 0.12), 0 1px 2px rgb(16 22 56 / 0.2), 0 4px 8px -2px rgb(16 22 56 / 0.34);
+  --lg-ring: rgb(20 21 34 / 0.38);
+
+  /* On a picture */
+  --lg-tray: linear-gradient(118deg, rgb(143 162 255 / 0.22), rgb(164 107 255 / 0.13) 50%, rgb(79 216 232 / 0.2)), rgb(255 255 255 / 0.3);
+  --lg-tray-frost: blur(9px) saturate(200%);
+  --lg-tray-edge: var(--lg-rim), 0 1px 4px rgb(14 18 44 / 0.16), 0 8px 18px -7px rgb(14 18 44 / 0.42);
+  --lg-foot: rgb(255 255 255 / 0.82) 34%, rgb(255 255 255 / 0.94);
+
+  --lg-label-1: rgb(255 255 255 / 0.72);
+  --lg-label-2: rgb(255 255 255 / 0.6);
+  --lg-label-k: 20%;
+  --lg-label-ink: #10122a;
+  --lg-label-ink-k: 62%;
+  --lg-label-line: linear-gradient(176deg, #fff, rgb(255 255 255 / 0.5) 45%, rgb(255 255 255 / 0.2));
+
+  /* Tooltip */
+  --lg-tip: rgb(255 255 255 / 0.5);
+  --lg-tip-frost: blur(16px) saturate(200%);
+  --lg-tip-lit: 1;
+  --lg-tip-dim: 0.3;
+  --lg-tip-back: 0.8;
+  --lg-tip-inner: rgb(20 24 60 / 0.14);
+  --lg-tip-shade: rgb(16 20 50 / 0.26);
+
+  /* How strong the light of a thing that is on is */
+  --lg-lit-a: 78%;
+  --lg-lit-b: 38%;
+  --lg-lit-c: 20%;
+  --lg-lit-foot: 52%;
+
+  /* A page for the glass to lie on */
+  --lg-canvas:
+    radial-gradient(60% 60% at 0% 0%, rgb(110 150 255 / 0.42), transparent 70%),
+    radial-gradient(48% 52% at 100% 0%, rgb(255 150 200 / 0.34), transparent 70%),
+    radial-gradient(42% 46% at 55% 42%, rgb(186 160 255 / 0.16), transparent 72%),
+    radial-gradient(58% 62% at 100% 100%, rgb(100 220 200 / 0.36), transparent 70%),
+    radial-gradient(52% 54% at 0% 100%, rgb(255 196 120 / 0.32), transparent 70%),
+    #f4f6fc;
+}
+
+/* Dark: the same material in a deep tint. Not inverted, and never glowing:
+   light lives on the rim. (Written twice, for the system's choice and for
+   yours. `node tools/check.mjs` keeps the two alike.) */
+[data-theme="dark"] {
+  /* dark-tokens */
+  color-scheme: dark;
+  --lg-ink: #ffffff;
+  --lg-ink-soft: rgb(255 255 255 / 0.72);
+  --lg-accent: #7fa8ff;
+  --lg-body: rgb(40 42 52 / 0.46);
+  --lg-body-panel: rgb(30 32 42 / 0.56);
+  --lg-frost: blur(22px) saturate(180%) brightness(0.9);
+  --lg-frost-panel: blur(26px) saturate(190%) brightness(0.7);
+  --lg-rim:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 1.8px 3px 1px -2px rgb(255 255 255 / 0.56),
+    inset -2px -2px 1px -2px rgb(255 255 255 / 0.5),
+    inset -3px -8px 2px -6px rgb(255 255 255 / 0.38),
+    inset -0.3px -1px 4px 0 rgb(0 0 0 / 0.1),
+    inset -1.5px 2.5px 0 -2px rgb(0 0 0 / 0.16),
+    inset 0 3px 4px -2px rgb(0 0 0 / 0.16),
+    inset 2px -6.5px 1px -4px rgb(0 0 0 / 0.08);
+  --lg-lift: 0 1px 5px rgb(0 0 0 / 0.24), 0 6px 16px rgb(0 0 0 / 0.2), 0 18px 40px -16px rgb(0 0 0 / 0.5);
+  --lg-wash: linear-gradient(115deg, rgb(143 162 255 / 0.1), rgb(164 107 255 / 0.06) 48%, rgb(79 216 232 / 0.08));
+  --lg-pane: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.03) 68%), linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05));
+  --lg-pane-hot: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07) 72%), linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08));
+  --lg-sheet: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03));
+  --lg-pane-edge: var(--lg-rim), 0 1px 3px rgb(0 0 0 / 0.2), 0 8px 16px -10px rgb(0 0 0 / 0.5);
+  --lg-pane-edge-hot: var(--lg-rim), 0 1px 4px rgb(0 0 0 / 0.24), 0 12px 22px -10px rgb(0 0 0 / 0.6);
+  --lg-well: linear-gradient(rgb(0 0 0 / 0.36), rgb(255 255 255 / 0.1));
+  --lg-well-edge: inset 0 2px 3px -1px rgb(0 0 0 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 -1.5px 1px -1px rgb(255 255 255 / 0.4);
+  --lg-drop-edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.9), inset 0 -3px 4px -2px rgb(18 22 44 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.34), 0 4px 9px -2px rgb(0 0 0 / 0.6);
+  --lg-ring: rgb(255 255 255 / 0.5);
+  --lg-tray: linear-gradient(118deg, rgb(143 162 255 / 0.12), rgb(164 107 255 / 0.08) 50%, rgb(79 216 232 / 0.1)), rgb(34 36 50 / 0.4);
+  --lg-tray-frost: blur(10px) saturate(190%) brightness(0.8);
+  --lg-tray-edge: var(--lg-rim), 0 1px 4px rgb(0 0 0 / 0.3), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+  --lg-foot: rgb(13 14 28 / 0.6) 42%, rgb(13 14 28 / 0.86);
+  --lg-label-1: rgb(40 42 60 / 0.5);
+  --lg-label-2: rgb(30 32 48 / 0.5);
+  --lg-label-k: 34%;
+  --lg-label-ink: #ffffff;
+  --lg-label-ink-k: 10%;
+  --lg-label-line: linear-gradient(176deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.16) 42%, rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.3));
+  --lg-tip: rgb(36 38 50 / 0.56);
+  --lg-tip-frost: blur(16px) saturate(190%) brightness(0.76);
+  --lg-tip-lit: 0.62;
+  --lg-tip-dim: 0.12;
+  --lg-tip-back: 0.42;
+  --lg-tip-inner: rgb(0 0 0 / 0.2);
+  --lg-tip-shade: rgb(0 0 0 / 0.5);
+  --lg-lit-a: 72%;
+  --lg-lit-b: 46%;
+  --lg-lit-c: 26%;
+  --lg-lit-foot: 68%;
+  --lg-canvas:
+    radial-gradient(62% 58% at 0% 0%, rgb(74 110 255 / 0.3), transparent 72%),
+    radial-gradient(52% 56% at 100% 0%, rgb(150 92 255 / 0.22), transparent 72%),
+    radial-gradient(60% 64% at 100% 100%, rgb(20 170 180 / 0.18), transparent 72%),
+    radial-gradient(50% 50% at 0% 100%, rgb(74 110 255 / 0.12), transparent 70%),
+    #0a0b10;
+  /* end */
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --lg-ink: #ffffff;
+    --lg-ink-soft: rgb(255 255 255 / 0.72);
+    --lg-accent: #7fa8ff;
+    --lg-body: rgb(40 42 52 / 0.46);
+    --lg-body-panel: rgb(30 32 42 / 0.56);
+    --lg-frost: blur(22px) saturate(180%) brightness(0.9);
+    --lg-frost-panel: blur(26px) saturate(190%) brightness(0.7);
+    --lg-rim:
+      inset 0 0 0 1px rgb(255 255 255 / 0.08),
+      inset 1.8px 3px 1px -2px rgb(255 255 255 / 0.56),
+      inset -2px -2px 1px -2px rgb(255 255 255 / 0.5),
+      inset -3px -8px 2px -6px rgb(255 255 255 / 0.38),
+      inset -0.3px -1px 4px 0 rgb(0 0 0 / 0.1),
+      inset -1.5px 2.5px 0 -2px rgb(0 0 0 / 0.16),
+      inset 0 3px 4px -2px rgb(0 0 0 / 0.16),
+      inset 2px -6.5px 1px -4px rgb(0 0 0 / 0.08);
+    --lg-lift: 0 1px 5px rgb(0 0 0 / 0.24), 0 6px 16px rgb(0 0 0 / 0.2), 0 18px 40px -16px rgb(0 0 0 / 0.5);
+    --lg-wash: linear-gradient(115deg, rgb(143 162 255 / 0.1), rgb(164 107 255 / 0.06) 48%, rgb(79 216 232 / 0.08));
+    --lg-pane: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.15), rgb(255 255 255 / 0.03) 68%), linear-gradient(rgb(255 255 255 / 0.05), rgb(255 255 255 / 0.05));
+    --lg-pane-hot: radial-gradient(130% 100% at 50% 0%, rgb(255 255 255 / 0.24), rgb(255 255 255 / 0.07) 72%), linear-gradient(rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.08));
+    --lg-sheet: linear-gradient(rgb(255 255 255 / 0.07), rgb(255 255 255 / 0.03));
+    --lg-pane-edge: var(--lg-rim), 0 1px 3px rgb(0 0 0 / 0.2), 0 8px 16px -10px rgb(0 0 0 / 0.5);
+    --lg-pane-edge-hot: var(--lg-rim), 0 1px 4px rgb(0 0 0 / 0.24), 0 12px 22px -10px rgb(0 0 0 / 0.6);
+    --lg-well: linear-gradient(rgb(0 0 0 / 0.36), rgb(255 255 255 / 0.1));
+    --lg-well-edge: inset 0 2px 3px -1px rgb(0 0 0 / 0.5), inset 0 0 0 0.5px rgb(255 255 255 / 0.1), inset 0 -1.5px 1px -1px rgb(255 255 255 / 0.4);
+    --lg-drop-edge: inset 0 0 0 0.5px rgb(255 255 255 / 0.9), inset 0 -3px 4px -2px rgb(18 22 44 / 0.3), 0 0 0 0.5px rgb(0 0 0 / 0.2), 0 1px 2px rgb(0 0 0 / 0.34), 0 4px 9px -2px rgb(0 0 0 / 0.6);
+    --lg-ring: rgb(255 255 255 / 0.5);
+    --lg-tray: linear-gradient(118deg, rgb(143 162 255 / 0.12), rgb(164 107 255 / 0.08) 50%, rgb(79 216 232 / 0.1)), rgb(34 36 50 / 0.4);
+    --lg-tray-frost: blur(10px) saturate(190%) brightness(0.8);
+    --lg-tray-edge: var(--lg-rim), 0 1px 4px rgb(0 0 0 / 0.3), 0 8px 18px -6px rgb(0 0 0 / 0.6);
+    --lg-foot: rgb(13 14 28 / 0.6) 42%, rgb(13 14 28 / 0.86);
+    --lg-label-1: rgb(40 42 60 / 0.5);
+    --lg-label-2: rgb(30 32 48 / 0.5);
+    --lg-label-k: 34%;
+    --lg-label-ink: #ffffff;
+    --lg-label-ink-k: 10%;
+    --lg-label-line: linear-gradient(176deg, rgb(255 255 255 / 0.55), rgb(255 255 255 / 0.16) 42%, rgb(255 255 255 / 0.1) 60%, rgb(255 255 255 / 0.3));
+    --lg-tip: rgb(36 38 50 / 0.56);
+    --lg-tip-frost: blur(16px) saturate(190%) brightness(0.76);
+    --lg-tip-lit: 0.62;
+    --lg-tip-dim: 0.12;
+    --lg-tip-back: 0.42;
+    --lg-tip-inner: rgb(0 0 0 / 0.2);
+    --lg-tip-shade: rgb(0 0 0 / 0.5);
+    --lg-lit-a: 72%;
+    --lg-lit-b: 46%;
+    --lg-lit-c: 26%;
+    --lg-lit-foot: 68%;
+    --lg-canvas:
+      radial-gradient(62% 58% at 0% 0%, rgb(74 110 255 / 0.3), transparent 72%),
+      radial-gradient(52% 56% at 100% 0%, rgb(150 92 255 / 0.22), transparent 72%),
+      radial-gradient(60% 64% at 100% 100%, rgb(20 170 180 / 0.18), transparent 72%),
+      radial-gradient(50% 50% at 0% 100%, rgb(74 110 255 / 0.12), transparent 70%),
+      #0a0b10;
+  }
+}
+
+/* ── 2. Colours ────────────────────────────────────────────────────────────
+   A colour is a pair: --hue-a, its light end, and --hue-b, its deep one. One
+   meaning each, the same everywhere. What is made of a colour is written once,
+   here, on whatever carries one. */
+:where([data-hue], .lg-main, .lg-tint, .lg-bead, .lg-switch, .lg-range, .lg-tick, .lg-meter, .lg-flip, .lg-tool, .lg-label, .lg-tag, .lg-card, .lg-toast, .lg-dots) {
+  --hue-a: #74a5ff;
+  --hue-b: #2a5cf0;
+}
+[data-hue="sky"] { --hue-a: #64cbff; --hue-b: #1287e6; }
+[data-hue="azure"] { --hue-a: #7fb6ff; --hue-b: #2f6ff2; }
+[data-hue="blue"] { --hue-a: #74a5ff; --hue-b: #2a5cf0; }
+[data-hue="iris"] { --hue-a: #97a6ff; --hue-b: #5a59f0; }
+[data-hue="indigo"] { --hue-a: #8f9aff; --hue-b: #4a4fe4; }
+[data-hue="violet"] { --hue-a: #b79aff; --hue-b: #7a45ee; }
+[data-hue="pink"] { --hue-a: #ff97c6; --hue-b: #ea3a88; }
+[data-hue="red"] { --hue-a: #ff928f; --hue-b: #e63844; }
+[data-hue="orange"] { --hue-a: #ffac6b; --hue-b: #ef6414; }
+[data-hue="amber"] { --hue-a: #ffc95c; --hue-b: #ef8a10; }
+[data-hue="gold"] { --hue-a: #ffd85e; --hue-b: #e69a06; }
+[data-hue="green"] { --hue-a: #6be3a1; --hue-b: #12a55c; }
+[data-hue="teal"] { --hue-a: #5fe3cd; --hue-b: #0b9f8b; }
+[data-hue="slate"] { --hue-a: #a8b3c8; --hue-b: #5d6a86; }
+
+:where([data-hue], .lg-main, .lg-tint, .lg-bead, .lg-switch, .lg-range, .lg-tick, .lg-meter, .lg-flip, .lg-tool, .lg-label, .lg-tag, .lg-card, .lg-toast, .lg-dots) {
+  /* A bead: two tones at 153°, a deep hem, a small grey shadow. No shine is
+     painted on it and no colour falls from it. */
+  --lg-bead: linear-gradient(153deg, var(--hue-a) 4%, var(--hue-b) 78%);
+  --lg-bead-edge: inset 0 0 0 0.5px color-mix(in oklab, var(--hue-b) 55%, transparent), inset 0 -2.5px 3px -2px color-mix(in oklab, var(--hue-b) 78%, #06071a);
+  --lg-bead-shade: 0 0.5px 1px rgb(16 20 50 / 0.2), 0 2px 4px -1.5px rgb(16 20 50 / 0.3);
+  /* Coloured glass: the page still comes through it */
+  --lg-tint: color-mix(in oklab, var(--hue-b) 86%, transparent);
+  --lg-lens: color-mix(in oklab, var(--hue-b) 76%, transparent);
+  /* On: half a glow of its colour, in the foot of clear glass */
+  --lg-glow:
+    radial-gradient(62% 92% at 50% 112%, color-mix(in oklab, var(--hue-a) var(--lg-lit-a), transparent), color-mix(in oklab, var(--hue-b) var(--lg-lit-b), transparent) 52%, transparent),
+    linear-gradient(transparent 30%, color-mix(in oklab, var(--hue-b) var(--lg-lit-c), transparent));
+}
+
+/* ── 3. Surfaces ──────────────────────────────────────────────────────────
+   Glass shows what is behind it: lay it on a picture, a colour field or a
+   page, never on plain grey. One live frost a surface. What lies on it is a
+   pane, which needs none. Never fade glass with opacity: half-faded, it
+   frosts nothing and the page shows through sharp. */
+.lg-canvas {
+  color: var(--lg-ink);
+  background: var(--lg-canvas) fixed;
+}
+.lg-glass,
+.lg-panel {
+  box-sizing: border-box;
+  color: var(--lg-ink);
+  font-family: var(--lg-font);
+  background: var(--lg-wash), var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), var(--lg-lift);
+}
+/* A strip of keys */
+.lg-glass {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  padding: 8px;
+  border-radius: var(--lg-r-key);
+}
+/* Something that holds words: more body, so they can be read */
+.lg-panel {
+  padding: 20px;
+  border-radius: var(--lg-r-panel);
+  background: var(--lg-wash), var(--lg-body-panel);
+  -webkit-backdrop-filter: var(--lg-frost-panel);
+  backdrop-filter: var(--lg-frost-panel);
+}
+.lg-pane {
+  border-radius: var(--lg-r-card);
+  color: var(--lg-ink);
+  background: var(--lg-pane);
+  box-shadow: var(--lg-pane-edge);
+}
+
+/* ── 4. Keys ───────────────────────────────────────────────────────────── */
+:where(.lg-key, .lg-main, .lg-tint) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: var(--lg-key);
+  margin: 0;
+  padding: 0 18px;
+  border: 0;
+  border-radius: var(--lg-r-key);
+  font: 600 14px/1 var(--lg-font);
+  letter-spacing: -0.005em;
+  text-decoration: none;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* A clear key */
+.lg-key {
+  color: var(--lg-ink);
+  background: var(--lg-pane);
+  box-shadow: var(--lg-pane-edge);
+  transition: box-shadow var(--lg-t-2) var(--lg-ease), scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-key:is(:hover, :focus-visible) {
+  background: var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+}
+.lg-key:has(> .lg-bead:first-child) { padding-left: 6px; }
+.lg-key.is-round {
+  width: var(--lg-key);
+  padding: 0;
+}
+.lg-key[aria-pressed="true"] {
+  background: var(--lg-glow), var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+}
+/* Round a bead there is only a collar for the light: it stands higher in it */
+.lg-key.is-round[aria-pressed="true"] {
+  background: radial-gradient(78% 78% at 50% 104%, var(--hue-a) 30%, color-mix(in oklab, var(--hue-b) 62%, transparent) 72%, transparent), var(--lg-pane-hot);
+}
+/* It lies straight on the page, so it brings its own frost */
+.is-free {
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+}
+
+/* The main key, glass on glass: a clear pane, and in it a lens of the same
+   glass in the key's colour, with its sign. In the foot of the pane is half a
+   glow. Under the pointer it rises; pressed, it fills the key. */
+.lg-main {
+  --reach: 100% 100%;
+  padding: 0 18px 0 4px;
+  color: var(--lg-ink);
+  background: var(--lg-glow), var(--lg-pane-hot);
+  background-position: 50% 100%;
+  background-repeat: no-repeat;
+  background-size: var(--reach), var(--reach), 100% 100%, 100% 100%;
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), 0 1px 2px rgb(16 20 50 / 0.16), 0 5px 12px -6px rgb(16 20 50 / 0.3);
+  transition: background-size 320ms cubic-bezier(0.53, 0.02, 0.15, 1), box-shadow 140ms, scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-main:is(:hover, :focus-visible) {
+  --reach: 112% 150%;
+  box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 50 / 0.2), 0 9px 18px -7px rgb(16 20 50 / 0.46);
+}
+.lg-main:active { --reach: 135% 230%; }
+.lg-lens {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--lg-key);
+  height: calc(100% - 8px);
+  border-radius: 99px;
+  color: #fff;
+  background: var(--lg-lens);
+  box-shadow: var(--lg-rim);
+}
+.lg-lens > svg {
+  width: 18px;
+  height: 18px;
+}
+.lg-main.is-large {
+  --lg-key: 52px;
+  font-size: 16px;
+  padding-right: 24px;
+  gap: 11px;
+}
+.lg-main.is-large svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* All lens: a key with only words or only a sign, and no room for two */
+.lg-tint {
+  color: #fff;
+  background: linear-gradient(var(--lg-tint), var(--lg-tint));
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), 0 1px 2px rgb(16 20 50 / 0.16), 0 5px 12px -6px rgb(16 20 50 / 0.3), inset 0 -8px 12px -8px transparent;
+  transition: box-shadow 140ms, scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-tint:is(:hover, :focus-visible) {
+  box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 50 / 0.2), 0 9px 18px -7px rgb(16 20 50 / 0.46), inset 0 -8px 12px -8px color-mix(in oklab, var(--hue-a) 60%, transparent);
+}
+.lg-tint:active {
+  box-shadow: var(--lg-rim), 0 1px 2px rgb(16 20 50 / 0.16), 0 5px 12px -6px rgb(16 20 50 / 0.3), inset 0 -14px 18px -8px color-mix(in oklab, var(--hue-a) 85%, transparent);
+}
+.lg-tint.is-round {
+  width: var(--lg-key);
+  padding: 0;
+}
+/* Touched, a key gives, swings, and stays a little swollen. */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.lg-main, .lg-tint, .lg-key):not(:disabled):hover {
+    scale: 1.03;
+    animation: lg-key-jelly var(--lg-t-jelly) ease-in-out;
+  }
+}
+@keyframes lg-key-jelly {
+  0% { scale: 1; }
+  24% { scale: 1.075 0.93; }
+  46% { scale: 1.005 1.07; }
+  66% { scale: 1.045 1.01; }
+  84% { scale: 1.025 1.035; }
+}
+:is(.lg-key, .lg-main, .lg-tint):disabled {
+  filter: grayscale(1);
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* A bead: the sign in white on a round of its own colour. Nearly every icon. */
+.lg-bead {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--bead, 28px);
+  height: var(--bead, 28px);
+  border-radius: 50%;
+  color: #fff;
+  background: var(--lg-bead);
+  box-shadow: var(--lg-bead-edge), var(--lg-bead-shade);
+}
+.lg-bead > svg:not(.lg-neck) {
+  width: 62%;
+  height: 62%;
+}
+
+/* ── 5. Choosing ──────────────────────────────────────────────────────────
+   Where you are and what is on must never look alike. Where you are is a
+   clear drop, without any colour, that stands taller than its bar. What is on
+   is lit from within. */
+.lg-seg {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--lg-r-key);
+  color: var(--lg-ink);
+  font-family: var(--lg-font);
+}
+/* The bar is drawn in two pieces, left and right of the drop, so that its
+   lines never show through the glass (--bar-*, from liquid-glass.js). */
+.lg-seg::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lg-sheet);
+  box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 40 / 0.1);
+  -webkit-mask:
+    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
+    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
+  mask:
+    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
+    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
+  pointer-events: none;
+}
+.lg-seg:has(> .lg-pill.is-ready:not(.is-still))::before {
+  transition: -webkit-mask-size var(--lg-t-jelly) var(--lg-jelly), mask-size var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-seg > :not(.lg-pill) {
+  all: unset;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 32px;
+  min-width: 56px;
+  padding: 0 15px;
+  border-radius: var(--lg-r-key);
+  font: 600 13.5px/1 var(--lg-font);
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  color: var(--lg-ink-soft);
+  cursor: pointer;
+  transition: color var(--lg-t-2) var(--lg-ease);
+}
+.lg-seg > :has(> .lg-bead:first-child) { --bead: 24px; padding-left: 6px; }
+.lg-seg > :is(:hover, [aria-selected="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) { color: var(--lg-ink); }
+:is(.lg-seg, .lg-dock):not(.has-pill) > :is([aria-selected="true"], [aria-checked="true"], [aria-current="true"], [aria-current="page"]) {
+  background: var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+}
+.lg-pill {
+  --over: var(--pill-over, 0px);
+  position: absolute;
+  z-index: 0;
+  top: calc(var(--over) * -1);
+  left: calc(var(--pill-left, 0px) * -1);
+  width: calc(var(--pill-w, 0px) + var(--pill-left, 0px) + var(--pill-right, 0px));
+  height: calc(var(--pill-h, 0px) + var(--over) * 2);
+  border-radius: var(--lg-r-key);
+  transform: translate3d(var(--pill-x, 0), var(--pill-y, 0), 0);
+  background: var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+  opacity: 0;
+  pointer-events: none;
+}
+.lg-pill.is-ready {
+  opacity: 1;
+  transition: transform var(--lg-t-jelly) var(--lg-jelly), width var(--lg-t-jelly) var(--lg-spring), height var(--lg-t-jelly) var(--lg-spring);
+}
+.lg-pill.is-still { transition-duration: 0s; }
+
+/* The dock: the tabs of an app. Every place is a bead in its own colour, and
+   where you are opens with its name, on a drop of clear glass that stands
+   taller than the bar and has a frost of its own. .is-named: all of them say
+   their names, for where there is room. */
+.lg-dock {
+  position: relative;
+  isolation: isolate;
+  box-sizing: border-box;
+  display: inline-flex;
+  height: var(--lg-dock);
+  padding: 4px;
+  border-radius: var(--lg-r-key);
+  color: var(--lg-ink);
+  font-family: var(--lg-font);
+}
+.lg-dock::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lg-wash), var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), var(--lg-lift);
+  -webkit-mask:
+    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
+    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
+  mask:
+    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
+    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
+  pointer-events: none;
+}
+.lg-dock:has(> .lg-pill.is-ready:not(.is-still))::before {
+  transition: -webkit-mask-size var(--lg-t-jelly) var(--lg-jelly), mask-size var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-dock > .lg-pill {
+  background: var(--lg-pane-hot), var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+}
+.lg-dock > :not(.lg-pill) {
+  all: unset;
+  --bead: 30px;
+  position: relative;
+  z-index: 1;
+  box-sizing: border-box;
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 46px;
+  height: 100%;
+  border-radius: var(--lg-r-key);
+  cursor: pointer;
+}
+.lg-dock > * > span {
+  display: none;
+  font-size: 14px;
+  font-weight: 640;
+  line-height: 1;
+  letter-spacing: -0.012em;
+  white-space: nowrap;
+}
+.lg-dock > :is([aria-selected="true"], [aria-current="true"], [aria-current="page"]),
+.lg-dock.is-named > :not(.lg-pill) {
+  flex: 0 0 auto;
+  gap: 8px;
+  padding: 0 16px 0 8px;
+}
+.lg-dock > :is([aria-selected="true"], [aria-current="true"], [aria-current="page"]) > span,
+.lg-dock.is-named > * > span { display: block; }
+.lg-dock.is-named > :not([aria-selected="true"], [aria-current="true"], [aria-current="page"]) > span { font-weight: 560; }
+.lg-dock > * > .lg-bead { transition: scale var(--lg-t-jelly) var(--lg-jelly); }
+.lg-dock > :hover:not([aria-selected="true"], [aria-current="true"], [aria-current="page"]) > .lg-bead { scale: 1.12; }
+.lg-dock > :active > .lg-bead { scale: 0.9; }
+
+/* A row of tools. They lie there free, each in its own colour. The one in use
+   becomes a bead in a drop that is lit by it: no tile, no ring. */
+.lg-tools {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--lg-r-key);
+  background: var(--lg-sheet);
+  box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 40 / 0.1);
+}
+.lg-tool {
+  all: unset;
+  position: relative;
+  isolation: isolate;
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--tool, 38px);
+  height: var(--tool, 38px);
+  border-radius: 50%;
+  cursor: pointer;
+}
+.lg-tool::before,
+.lg-tool::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 11%;
+  border-radius: 50%;
+  background: var(--lg-bead);
+  box-shadow: var(--lg-bead-edge), var(--lg-bead-shade);
+  opacity: 0;
+  scale: 0.4;
+  pointer-events: none;
+  transition: scale 160ms cubic-bezier(0.4, 0, 1, 1), opacity 120ms;
+}
+.lg-tool::after {
+  z-index: -2;
+  inset: -2px;
+  background: var(--lg-glow), var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+}
+.lg-tool > svg {
+  width: 62%;
+  height: 62%;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-tool:hover > svg { scale: 1.14; }
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"])::before,
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"])::after {
+  opacity: 1;
+  scale: 1;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly), opacity 90ms;
+}
+.lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > svg { scale: 0.8; }
+
+/* Lying on a bar they have no rail of their own: never a box in a box */
+.lg-glass > .lg-seg::before,
+.lg-glass > .lg-tools {
+  background: none;
+  box-shadow: none;
+}
+.lg-glass:has(> :is(.lg-seg, .lg-tools):only-child) { padding: 0; }
+
+/* ── 6. Controls ───────────────────────────────────────────────────────── */
+/* Switch: <button class="lg-switch" role="switch" aria-checked="true"> */
+.lg-switch {
+  all: unset;
+  --d: calc(var(--sw, 28px) - 6px);
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: block;
+  width: calc(var(--sw, 28px) * 1.66);
+  height: var(--sw, 28px);
+  border-radius: 999px;
+  background: var(--lg-well);
+  box-shadow: var(--lg-well-edge);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* The colour runs in from under the drop */
+.lg-switch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--lg-bead);
+  box-shadow: var(--lg-bead-edge);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0 round 999px);
+  transition: clip-path var(--lg-t-4) var(--lg-spring), opacity var(--lg-t-2) var(--lg-ease);
+}
+.lg-switch::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto 3px 3px;
+  width: var(--d);
+  border-radius: 999px;
+  background: var(--lg-drop);
+  box-shadow: var(--lg-drop-edge);
+  transition: left var(--lg-t-jelly) var(--lg-spring), width var(--lg-t-jelly) var(--lg-jelly), scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-switch[aria-checked="true"]::before {
+  opacity: 1;
+  clip-path: inset(0 round 999px);
+}
+.lg-switch[aria-checked="true"]::after { left: calc(100% - var(--d) - 3px); }
+.lg-switch:hover:not(:active)::after { scale: 1.06; }
+/* Held, the drop is squeezed towards the other side */
+.lg-switch:active::after {
+  width: calc(var(--d) * 1.26);
+  scale: 1 0.92;
+}
+.lg-switch[aria-checked="true"]:active::after { left: calc(100% - var(--d) * 1.26 - 3px); }
+
+/* Slider: <input type="range" class="lg-range" style="--fill: 40%">
+   liquid-glass.js keeps --fill. */
+.lg-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: none;
+  outline: none;
+  cursor: pointer;
+}
+.lg-range::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--hue-a), var(--hue-b)) 0 0 / var(--fill, 0%) 100% no-repeat, var(--lg-well);
+  box-shadow: var(--lg-well-edge);
+}
+.lg-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -8px;
+  border-radius: 50%;
+  background: var(--lg-drop);
+  box-shadow: var(--lg-drop-edge);
+  transition: scale var(--lg-t-jelly) var(--lg-jelly), box-shadow var(--lg-t-2) var(--lg-ease);
+}
+.lg-range:hover::-webkit-slider-thumb { scale: 1.1; }
+/* Held, it is flat on the groove, like a drop under a finger */
+.lg-range:active::-webkit-slider-thumb {
+  scale: 1.3 1.08;
+  box-shadow: var(--lg-drop-edge), 0 0 0 6px color-mix(in srgb, var(--hue-b) 18%, transparent);
+}
+.lg-range:focus-visible::-webkit-slider-thumb { box-shadow: var(--lg-drop-edge), 0 0 0 3px color-mix(in srgb, var(--hue-b) 50%, transparent); }
+/* Firefox */
+.lg-range::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--lg-well);
+  box-shadow: var(--lg-well-edge);
+}
+.lg-range::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--hue-a), var(--hue-b));
+}
+.lg-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lg-drop);
+  box-shadow: var(--lg-drop-edge);
+}
+.lg-range:focus-visible::-moz-range-thumb { box-shadow: var(--lg-drop-edge), 0 0 0 3px color-mix(in srgb, var(--hue-b) 50%, transparent); }
+
+/* How far, how much: <div class="lg-meter" style="--pct: 60%"><i></i></div> */
+.lg-meter {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--lg-well);
+  box-shadow: var(--lg-well-edge);
+}
+.lg-meter > i {
+  display: block;
+  width: var(--pct, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--hue-a), var(--hue-b));
+  transition: width var(--lg-t-jelly) var(--lg-spring);
+}
+
+/* Tick: a dimple in the glass. On, a drop lands in it and the sign is drawn. */
+.lg-tick {
+  all: unset;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  width: var(--tick, 24px);
+  height: var(--tick, 24px);
+  border-radius: 50%;
+  background: var(--lg-well);
+  box-shadow: var(--lg-well-edge), inset 0 0 0 1.2px var(--lg-ring);
+  cursor: pointer;
+}
+.lg-tick::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--lg-bead);
+  box-shadow: var(--lg-bead-edge), var(--lg-bead-shade);
+  scale: 0;
+  transition: scale 160ms cubic-bezier(0.4, 0, 1, 1);
+}
+.lg-tick::after {
+  content: "";
+  position: relative;
+  width: 56%;
+  height: 56%;
+  background: #fff;
+  --sign: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23000' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 6.6 4.7 9.2 10 3'/%3E%3C/svg%3E");
+  -webkit-mask: var(--sign) center / contain no-repeat;
+  mask: var(--sign) center / contain no-repeat;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 100ms;
+}
+.lg-tick[aria-checked="true"]::before {
+  scale: 1;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-tick[aria-checked="true"]::after {
+  clip-path: inset(0);
+  transition: clip-path 220ms 90ms ease-in-out;
+}
+
+/* A colour to pick: <button class="lg-gem" style="--gem: #e63844">. Its middle
+   is the colour itself. Chosen, it swells and carries a pearl: no ring. */
+.lg-gem {
+  all: unset;
+  position: relative;
+  flex: none;
+  box-sizing: border-box;
+  width: var(--gem-size, 28px);
+  height: var(--gem-size, 28px);
+  border-radius: 50%;
+  background: var(--gem-paint, linear-gradient(160deg, color-mix(in oklab, var(--gem) 76%, #fff), var(--gem) 40%)) center / cover;
+  box-shadow:
+    inset 0 0 0 0.5px color-mix(in oklab, var(--gem, #889) 55%, rgb(20 24 50 / 0.5)),
+    inset 1.2px 1.8px 1px -1px color-mix(in oklab, var(--gem, #889) 22%, #fff),
+    inset -1px -1.4px 1px -1px color-mix(in oklab, var(--gem, #889) 40%, #fff),
+    0 0.5px 1px rgb(16 20 50 / 0.2),
+    0 3px 6px -2px rgb(16 20 50 / 0.34);
+  cursor: pointer;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-gem:hover { scale: 1.14; }
+.lg-gem::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 30%, #fff 30%, rgb(255 255 255 / 0.8));
+  box-shadow: 0 1px 2px rgb(16 20 50 / 0.45), inset 0 -1px 1px rgb(16 20 50 / 0.16);
+  scale: 0;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-gem:is([aria-checked="true"], [aria-pressed="true"]) { scale: 1.16; }
+.lg-gem:is([aria-checked="true"], [aria-pressed="true"])::after { scale: 1; }
+
+/* Flip: a small key that is on or off, its bead and one word */
+.lg-flip {
+  all: unset;
+  --bead: 28px;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 15px 0 6px;
+  border-radius: 99px;
+  font: 600 13.5px/1.2 var(--lg-font);
+  white-space: nowrap;
+  color: var(--lg-ink);
+  background: var(--lg-sheet);
+  box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 40 / 0.1);
+  cursor: pointer;
+}
+.lg-flip > .lg-bead { transition: filter var(--lg-t-3), opacity var(--lg-t-3), scale var(--lg-t-jelly) var(--lg-jelly); }
+.lg-flip[aria-checked="true"] {
+  background: var(--lg-glow), var(--lg-pane-hot);
+  box-shadow: var(--lg-pane-edge-hot);
+}
+.lg-flip[aria-checked="false"] > .lg-bead {
+  filter: grayscale(0.85);
+  opacity: 0.5;
+  scale: 0.88;
+}
+
+/* Field: words are written in a groove */
+.lg-field {
+  box-sizing: border-box;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  height: 44px;
+  padding: 0 16px 0 8px;
+  border-radius: var(--lg-r-key);
+  color: var(--lg-ink);
+  background: var(--lg-well);
+  box-shadow: var(--lg-well-edge);
+  transition: box-shadow var(--lg-t-2) var(--lg-ease);
+}
+.lg-field > input {
+  all: unset;
+  flex: 1;
+  min-width: 0;
+  font: 500 15px/1.3 var(--lg-font);
+}
+.lg-field > input::placeholder { color: var(--lg-ink-soft); opacity: 1; }
+.lg-field:focus-within { box-shadow: var(--lg-well-edge), 0 0 0 2px var(--lg-accent); }
+
+/* ── 7. On pictures ───────────────────────────────────────────────────────
+   What lies on a picture lies on one drop of clear glass, as beads: one row of
+   drops, never loose signs, never a plate inside a card. */
+.lg-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 999px;
+  color: var(--lg-ink);
+  background: var(--lg-tray);
+  -webkit-backdrop-filter: var(--lg-tray-frost);
+  backdrop-filter: var(--lg-tray-frost);
+  box-shadow: var(--lg-tray-edge);
+}
+.lg-tray-key {
+  all: unset;
+  display: grid;
+  place-items: center;
+  width: var(--tray-key, 34px);
+  height: var(--tray-key, 34px);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: scale var(--lg-t-jelly) var(--lg-jelly), translate var(--lg-t-jelly) var(--lg-jelly);
+}
+.lg-tray-key > .lg-bead { --bead: calc(var(--tray-key, 34px) - 3px); }
+/* Under the pointer a bead swells, and the ones beside it make room */
+.lg-tray-key:hover { scale: 1.16; z-index: 1; }
+.lg-tray-key:has(+ .lg-tray-key:hover) { translate: -2px; }
+.lg-tray-key:hover + .lg-tray-key { translate: 2px; }
+
+/* Card: the picture runs to its edges. In its foot, half a light in the colour
+   of its kind, and the name on that. */
+.lg-card {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  margin: 0;
+  border-radius: var(--lg-r-card);
+  color: var(--lg-ink);
+  font-family: var(--lg-font);
+}
+.lg-card::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: var(--lg-rim);
+  pointer-events: none;
+}
+.lg-card > img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.lg-card-foot {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 9px;
+  padding: 44px 16px 14px;
+}
+.lg-card-foot::before,
+.lg-card-foot::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+}
+.lg-card-foot::before {
+  background: linear-gradient(transparent, var(--lg-foot));
+  -webkit-backdrop-filter: var(--lg-frost-panel);
+  backdrop-filter: var(--lg-frost-panel);
+  -webkit-mask: linear-gradient(transparent, #000 32%);
+  mask: linear-gradient(transparent, #000 32%);
+}
+.lg-card-foot::after {
+  background: radial-gradient(78% 96% at 50% 112%, color-mix(in oklab, var(--hue-a) var(--lg-lit-foot), transparent), color-mix(in oklab, var(--hue-b) 34%, transparent) 46%, transparent);
+  opacity: 0.8;
+  transition: opacity var(--lg-t-3) var(--lg-ease);
+}
+.lg-card:hover > .lg-card-foot::after { opacity: 1; }
+.lg-card-foot b { font: 650 15px/1.3 var(--lg-font); }
+.lg-card-foot small { grid-column: 2; font: 500 12.5px/1.3 var(--lg-font); color: var(--lg-ink-soft); }
+.lg-card > .lg-tray { position: absolute; z-index: 3; top: 12px; right: 12px; }
+
+/* Label: a word or a number with a colour of its own, a drop with its light at
+   the foot. Tag: what kind of thing it is, solid like a bead. */
+.lg-label {
+  position: relative;
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font: 600 12.5px/1 var(--lg-font);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--hue-b) var(--lg-label-ink-k), var(--lg-label-ink));
+  background:
+    radial-gradient(80% 95% at 50% 118%, color-mix(in oklab, var(--hue-a) 52%, transparent), transparent),
+    linear-gradient(color-mix(in oklab, var(--hue-a) var(--lg-label-k), var(--lg-label-1)), color-mix(in oklab, var(--hue-a) var(--lg-label-k), var(--lg-label-2)));
+}
+.lg-label::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: var(--lg-label-line);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+.lg-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font: 750 11.5px/1 var(--lg-font);
+  letter-spacing: 0.03em;
+  color: #fff;
+  background: linear-gradient(153deg, color-mix(in oklab, var(--hue-a) 50%, var(--hue-b)), color-mix(in oklab, var(--hue-b) 94%, #1a0a30) 88%);
+  box-shadow: var(--lg-bead-edge), var(--lg-bead-shade);
+}
+
+/* ── 8. Floating ───────────────────────────────────────────────────────── */
+/* Toast: exactly as wide as what it says, with a breath of its outcome */
+.lg-toasts {
+  position: fixed;
+  z-index: 2147483000;
+  inset: auto 0 28px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  pointer-events: none;
+}
+.lg-toast {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: fit-content;
+  max-width: min(560px, calc(100vw - 32px));
+  min-height: 68px;
+  padding: 10px 28px 10px 10px;
+  border-radius: 999px;
+  font: 600 15.5px/1.25 var(--lg-font);
+  letter-spacing: -0.01em;
+  color: var(--lg-ink);
+  background:
+    radial-gradient(70% 140% at 0% 50%, color-mix(in srgb, var(--hue-a) 16%, transparent), transparent 70%),
+    var(--lg-wash),
+    color-mix(in srgb, var(--hue-a) 8%, var(--lg-body));
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), var(--lg-lift);
+  pointer-events: auto;
+}
+.lg-toast:has(> .lg-key) { padding-right: 10px; gap: 8px; }
+.lg-toast:has(> .lg-key) > .lg-toast-text { margin: 0 10px 0 5px; }
+.lg-toast > .lg-bead { --bead: 48px; }
+.lg-toast > .lg-key { --lg-key: 48px; --bead: 35px; }
+.lg-toast-text { display: grid; gap: 4px; min-width: 0; }
+.lg-toast-text small { font: 500 13px/1.25 var(--lg-font); color: var(--lg-ink-soft); }
+
+/* Menu: a panel, and rows in it. With popover it opens by itself and swells
+   out of the corner nearest its key (--from). */
+.lg-menu {
+  box-sizing: border-box;
+  min-width: 220px;
+  margin: 0;
+  padding: 7px;
+  border: 0;
+  border-radius: var(--lg-r-float);
+  color: var(--lg-ink);
+  background: var(--lg-wash), var(--lg-body-panel);
+  -webkit-backdrop-filter: var(--lg-frost-panel);
+  backdrop-filter: var(--lg-frost-panel);
+  box-shadow: var(--lg-rim), var(--lg-lift);
+  transform-origin: var(--from, 0 0);
+}
+.lg-menu:popover-open { animation: lg-open 420ms backwards; }
+@keyframes lg-open {
+  0% { scale: 0.93; animation-timing-function: var(--lg-rise); }
+  60% { scale: 1.006; animation-timing-function: ease-in-out; }
+  100% { scale: 1; }
+}
+.lg-row {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  min-height: 42px;
+  padding: 0 14px 0 7px;
+  border-radius: 999px;
+  font: 550 14.5px/1.2 var(--lg-font);
+  color: var(--lg-ink);
+  cursor: pointer;
+}
+.lg-row:is(:hover, :focus-visible) { background: color-mix(in srgb, currentColor 9%, transparent); }
+.lg-row > kbd {
+  margin-left: auto;
+  font: 550 12px/1 var(--lg-font);
+  color: var(--lg-ink-soft);
+}
+
+/* Tooltip: bubble and tail in one piece, drawn by liquid-glass.js for
+   data-tip="…". It swells out of its tail and is drawn back into it. */
+.lg-tip {
+  position: fixed;
+  inset: auto;
+  z-index: 2147483100;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 280px;
+  margin: 0;
+  padding: 9px 13px;
+  border: 0;
+  overflow: visible;
+  font: 600 13px/1.25 var(--lg-font);
+  color: var(--lg-ink);
+  background: none;
+  pointer-events: none;
+}
+.lg-tip > kbd {
+  padding: 3px 6px;
+  border-radius: 6px;
+  font: 600 11px/1 var(--lg-font);
+  background: color-mix(in srgb, currentColor 11%, transparent);
+}
+.lg-tip-frost,
+.lg-tip-edge { position: absolute; z-index: -1; inset: -14px; pointer-events: none; }
+.lg-tip-frost {
+  background: var(--lg-wash), var(--lg-tip);
+  -webkit-backdrop-filter: var(--lg-tip-frost);
+  backdrop-filter: var(--lg-tip-frost);
+}
+.lg-tip-edge { overflow: visible; width: calc(100% + 28px); height: calc(100% + 28px); }
+.lg-tip-edge .shade { fill: var(--lg-tip-shade); filter: blur(6px); transform: translateY(4px); }
+.lg-tip-edge .inner { fill: none; stroke: var(--lg-tip-inner); stroke-width: 3; filter: blur(1.4px); }
+.lg-tip-edge .rim { fill: none; stroke-width: 2; }
+.lg-tip-edge .lit { stop-color: #fff; stop-opacity: var(--lg-tip-lit); }
+.lg-tip-edge .dim { stop-color: #fff; stop-opacity: var(--lg-tip-dim); }
+.lg-tip-edge .back { stop-color: #fff; stop-opacity: var(--lg-tip-back); }
+
+/* ── 9. Small things ──────────────────────────────────────────────────────
+   Waiting: three drops that hop. Never a sentence that flashes by. */
+.lg-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.66em;
+  font-size: 9px;
+}
+.lg-dots > i {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  background: linear-gradient(153deg, var(--hue-a), var(--hue-b));
+  animation: lg-hop 1.05s ease-in-out infinite;
+}
+.lg-dots > i:nth-child(2) { animation-delay: 0.13s; }
+.lg-dots > i:nth-child(3) { animation-delay: 0.26s; }
+@keyframes lg-hop {
+  0%, 58%, 100% { translate: 0 0.33em; scale: 1 1; }
+  10% { translate: 0 0.33em; scale: 1.2 0.76; }
+  28% { translate: 0 -0.5em; scale: 0.9 1.12; }
+  44% { translate: 0 0.33em; scale: 1.16 0.82; }
+}
+
+/* A pin: loose, it leans and is dim. Held, it stands upright. */
+.lg-pin > .lg-bead { transition: opacity var(--lg-t-2), filter var(--lg-t-2); }
+.lg-pin > .lg-bead > svg { rotate: 0deg; transition: rotate var(--lg-t-jelly) var(--lg-jelly), translate var(--lg-t-jelly) var(--lg-jelly); }
+.lg-pin[aria-pressed="false"] > .lg-bead { opacity: 0.6; filter: saturate(0.6); }
+.lg-pin[aria-pressed="false"] > .lg-bead > svg { rotate: 38deg; }
+
+/* Beads that belong together melt into each other. Put data-melt on their row
+   and liquid-glass.js lays a neck between each two. */
+[data-melt] { display: inline-flex; gap: var(--melt-gap, 22px); isolation: isolate; }
+[data-melt] > * { position: relative; }
+.lg-neck {
+  position: absolute;
+  z-index: -1;
+  left: 50%;
+  top: 50%;
+  translate: 0 -50%;
+  height: 76%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(16 20 50 / 0.24));
+  pointer-events: none;
+}
+
+/* ── 10. Calm ──────────────────────────────────────────────────────────── */
+:is(.lg-key, .lg-main, .lg-tint, .lg-switch, .lg-flip, .lg-tool, .lg-tray-key, .lg-gem, .lg-tick, .lg-row, .lg-seg > *, .lg-dock > *):focus-visible {
+  outline: 2px solid var(--lg-accent);
+  outline-offset: 2px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lg-t-jelly: 1ms;
+    --lg-t-1: 1ms;
+    --lg-t-2: 1ms;
+    --lg-t-3: 1ms;
+    --lg-t-4: 1ms;
+    --lg-t-6: 1ms;
+  }
+  .lg-dots > i,
+  .lg-menu:popover-open { animation: none; }
+}
+/* Less glass for those who ask for it: the body closes, the rim stays. */
+@media (prefers-reduced-transparency: reduce) {
+  :root, [data-theme="light"] { --lg-body: #eef1f9; --lg-body-panel: #f4f6fb; --lg-tip: #f4f6fb; }
+  [data-theme="dark"] { --lg-body: #23252f; --lg-body-panel: #1c1e27; --lg-tip: #23252f; }
+}
+@media (forced-colors: active) {
+  .lg-glass, .lg-panel, .lg-menu, .lg-toast, .lg-key, .lg-main, .lg-tint, .lg-switch, .lg-seg, .lg-dock, .lg-flip, .lg-tick { border: 1px solid CanvasText; }
+  :is(.lg-switch, .lg-tick, .lg-flip)[aria-checked="true"], :is(.lg-seg, .lg-dock) > :is([aria-selected="true"], [aria-checked="true"], [aria-current="true"]) { background: Highlight; color: HighlightText; forced-color-adjust: none; }
+}

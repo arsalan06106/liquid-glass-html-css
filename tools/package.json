@@ -1,0 +1,14 @@
+{
+  "name": "liquid-glass-tools",
+  "private": true,
+  "type": "module",
+  "description": "Checks the kit and takes the pictures of the README. Not needed to use it.",
+  "scripts": {
+    "check": "node check.mjs",
+    "pictures": "node pictures.mjs",
+    "motion": "node motion.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}
