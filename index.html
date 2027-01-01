@@ -10,15 +10,18 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/arsalan06106/liquid-glass-html-css/main/docs/images/hero.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='.7' y2='1'%3E%3Cstop stop-color='%2397a6ff'/%3E%3Cstop offset='.8' stop-color='%235a59f0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx='16' cy='16' r='15' fill='url(%23g)'/%3E%3Ccircle cx='16' cy='16' r='5.5' fill='%23fff'/%3E%3C/svg%3E">
 <script>try { const t = localStorage.getItem("lg-theme"); if (t) document.documentElement.dataset.theme = t; } catch {}</script>
+<meta name="color-scheme" content="light dark">
 <link rel="preload" href="showcase/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="liquid-glass.css">
 <link rel="stylesheet" href="liquid-glass-icons.css">
 <link rel="stylesheet" href="showcase/showcase.css">
 </head>
-<body class="lg-canvas">
+<body>
+<div class="sky" aria-hidden="true"><i data-scene="lagoon"></i></div>
 
 <header class="top">
   <nav class="lg-dock" aria-label="On this page">
+    <a href="#app" aria-current="false" aria-label="App"><i class="lg-bead" data-icon="gallery"></i><span>App</span></a>
     <a href="#glass" aria-current="false" aria-label="Glass"><i class="lg-bead" data-icon="layers"></i><span>Glass</span></a>
     <a href="#parts" aria-current="false" aria-label="Parts"><i class="lg-bead" data-icon="grid"></i><span>Parts</span></a>
     <a href="#motion" aria-current="false" aria-label="Motion"><i class="lg-bead" data-icon="play"></i><span>Motion</span></a>
@@ -33,25 +36,89 @@
 
 <main>
 <section class="hero" id="top">
-  <div class="hero-scene" data-scene="lagoon"></div>
+  <div class="hero-scene" data-wall></div>
   <h1>Liquid<br>Glass</h1>
-  <div class="lg-glass hero-bar" id="bar" tabindex="0" role="group" aria-label="A bar of glass. Drag it, or move it with the arrow keys.">
-    <button class="lg-key" type="button"><i class="lg-bead" data-icon="visible"></i>Visible Area</button>
-    <button class="lg-key" type="button"><i class="lg-bead" data-icon="words"></i>Copy Text</button>
-    <button class="lg-key is-round" type="button" aria-label="Gallery" data-tip="Gallery · G"><i class="lg-bead" data-icon="gallery"></i></button>
-    <button class="lg-key is-round" type="button" aria-label="Edit" data-tip="Edit · E"><i class="lg-bead" data-icon="edit"></i></button>
-    <button class="lg-key is-round" type="button" aria-label="Record" data-tip="Record · R"><i class="lg-bead" data-icon="record"></i></button>
-    <button class="lg-key is-round lg-pin" type="button" aria-label="Pin" aria-pressed="false" data-tip="Pin"><i class="lg-bead" data-icon="pin"></i></button>
-  </div>
+  <div class="lg-orb" id="orb" tabindex="0" role="img" aria-label="A clear drop that bends the letters behind it. Drag it, or move it with the arrow keys."></div>
   <div class="hero-foot">
     <div class="hero-words">
-      <p>Clear glass, motion like jelly, and light only where something is on. One stylesheet, no build. Drag the bar over the letters.</p>
+      <p>Clear glass, motion like jelly, and light only where something is on. One stylesheet, no build. Take hold of the drop.</p>
       <div class="keys">
         <a class="lg-main is-large" data-hue="iris" href="#use"><i class="lg-lens" data-icon="download"></i><span>Use it in your project</span></a>
         <a class="lg-key is-free is-tall" href="#real"><i class="lg-bead" data-icon="visible"></i>See it in real action</a>
       </div>
     </div>
-    <div class="lg-tray scenes" data-choose role="radiogroup" aria-label="What lies behind the glass"></div>
+    <div class="lg-glass scenes" data-choose role="radiogroup" aria-label="What lies behind the glass"></div>
+  </div>
+</section>
+
+<section id="app" class="wide">
+  <div class="head">
+    <h2>One small app, all of it glass.</h2>
+    <p>Not pictures of parts: a gallery you can sort, a wall you can draw on, and the sound of water, made in your browser as you listen.</p>
+  </div>
+  <div class="app" data-wall>
+    <div class="view" id="v-gallery">
+      <div class="app-top">
+        <div class="lg-seg is-free" role="radiogroup" aria-label="Which pictures" id="kinds">
+          <button role="radio" aria-checked="true" value="all">All</button>
+          <button role="radio" aria-checked="false" value="day">Day</button>
+          <button role="radio" aria-checked="false" value="evening">Evening</button>
+          <button role="radio" aria-checked="false" value="kept">Kept</button>
+        </div>
+        <span class="lg-label" data-hue="iris" id="count" aria-live="polite"></span>
+      </div>
+      <div class="cards" id="cards"></div>
+      <p class="none" id="none" hidden>Nothing kept yet. Press the heart on a picture.</p>
+    </div>
+
+    <div class="view" id="v-draw" hidden>
+      <canvas id="paper" aria-label="The wall, to draw on"></canvas>
+      <div class="app-top">
+        <div class="lg-glass">
+          <div class="lg-tools" data-choose role="radiogroup" aria-label="Draw with" id="tools">
+            <button class="lg-tool" role="radio" aria-checked="true" value="pen" aria-label="Pen" data-tip="Pen"><i data-icon="pen"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" value="light" aria-label="Light" data-tip="Light"><i data-icon="sparkle"></i></button>
+            <button class="lg-tool" role="radio" aria-checked="false" value="drops" aria-label="Drops" data-tip="Drops"><i data-icon="palette"></i></button>
+          </div>
+        </div>
+        <div class="lg-glass is-gems" data-choose role="radiogroup" aria-label="Colour" id="paints"></div>
+        <div class="lg-glass is-width"><input class="lg-range" type="range" id="thick" min="3" max="40" value="14" aria-label="How thick"></div>
+        <div class="lg-glass">
+          <button class="lg-key is-round" type="button" id="undo" aria-label="Undo" data-tip="Undo"><i class="lg-bead" data-icon="undo"></i></button>
+          <button class="lg-key is-round" type="button" id="wipe" aria-label="Wipe" data-tip="Wipe"><i class="lg-bead" data-icon="trash"></i></button>
+          <button class="lg-key is-round" type="button" id="save" aria-label="Save as a picture" data-tip="Save"><i class="lg-bead" data-icon="download"></i></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-sound" hidden>
+      <div class="waves" id="waves" aria-hidden="true"></div>
+      <div class="lg-panel player">
+        <div class="player-head"><b>By the water</b><small>Waves, wind and rain, made as you listen</small></div>
+        <label class="mix"><i class="lg-bead" data-icon="sound" data-hue="teal"></i><span>Waves</span><input class="lg-range" type="range" data-hue="teal" data-sound="waves" value="70"></label>
+        <label class="mix"><i class="lg-bead" data-icon="convert" data-hue="sky"></i><span>Wind</span><input class="lg-range" type="range" data-hue="sky" data-sound="wind" value="34"></label>
+        <label class="mix"><i class="lg-bead" data-icon="timer" data-hue="indigo"></i><span>Rain</span><input class="lg-range" type="range" data-hue="indigo" data-sound="rain" value="18"></label>
+        <button class="lg-main is-large" type="button" data-hue="teal" id="play"><i class="lg-lens" data-icon="play"></i><span>Listen</span></button>
+      </div>
+    </div>
+
+    <div class="view" id="v-look" hidden>
+      <div class="lg-panel looks">
+        <div class="look"><b id="k1">Dark glass</b><button class="lg-switch" role="switch" aria-checked="false" aria-labelledby="k1" data-look="dark"></button></div>
+        <div class="look"><b id="k2">Names in the dock</b><button class="lg-switch" role="switch" aria-checked="false" aria-labelledby="k2" data-look="names" data-hue="green"></button></div>
+        <div class="look" id="bends"><b id="k3">Bend the light</b><button class="lg-switch" role="switch" aria-checked="false" aria-labelledby="k3" data-look="bend" data-hue="violet"></button></div>
+        <label class="look is-wide"><b>Frost</b><input class="lg-range" type="range" data-look="frost" min="0" max="40" value="20"></label>
+        <label class="look is-wide"><b>Body</b><input class="lg-range" type="range" data-hue="violet" data-look="body" min="0" max="90" value="30"></label>
+        <div class="walls" data-choose role="radiogroup" aria-label="The wall"></div>
+      </div>
+    </div>
+
+    <div class="lg-dock" role="tablist" aria-label="The app" id="app-dock">
+      <button type="button" role="tab" aria-selected="true" value="gallery" aria-controls="v-gallery" aria-label="Gallery"><i class="lg-bead" data-icon="gallery"></i><span>Gallery</span></button>
+      <button type="button" role="tab" aria-selected="false" value="draw" aria-controls="v-draw" aria-label="Draw"><i class="lg-bead" data-icon="edit"></i><span>Draw</span></button>
+      <button type="button" role="tab" aria-selected="false" value="sound" aria-controls="v-sound" aria-label="Sound"><i class="lg-bead" data-icon="sound"></i><span>Sound</span></button>
+      <button type="button" role="tab" aria-selected="false" value="look" aria-controls="v-look" aria-label="Look"><i class="lg-bead" data-icon="settings"></i><span>Look</span></button>
+    </div>
   </div>
 </section>
 
@@ -67,6 +134,7 @@
       <div class="layer"><b id="l3">Frost</b><span>Blur, and a strong lift in saturation.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l3" data-layer="frost"></button></div>
       <div class="layer"><b id="l4">Rim</b><span>Lit top left, caught bottom right.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l4" data-layer="rim"></button></div>
       <div class="layer"><b id="l5">Lift</b><span>A soft grey shadow. Never a coloured one.</span><button class="lg-switch" role="switch" aria-checked="true" aria-labelledby="l5" data-layer="lift"></button></div>
+      <div class="layer" id="bend-layer"><b id="l6">Bend</b><span>At the rim the picture is bent. Chrome and Edge only.</span><button class="lg-switch" role="switch" aria-checked="false" aria-labelledby="l6" data-layer="bend" data-hue="violet"></button></div>
       <label class="dial"><b>Blur</b><input class="lg-range" type="range" id="blur" min="0" max="48" value="26"><output>26</output></label>
       <label class="dial"><b>Body</b><input class="lg-range" type="range" id="dense" min="0" max="100" value="42" data-hue="violet"><output>42</output></label>
     </div>
@@ -123,12 +191,10 @@
 
     <figure style="--w:5">
       <div class="stage" data-scene="pines" data-take>
-        <div class="lg-glass">
-          <div class="lg-seg" role="tablist" aria-label="Kind">
-            <button role="tab" aria-selected="true">All</button>
-            <button role="tab" aria-selected="false">Pictures</button>
-            <button role="tab" aria-selected="false">Text</button>
-          </div>
+        <div class="lg-seg is-free" role="tablist" aria-label="Kind">
+          <button role="tab" aria-selected="true">All</button>
+          <button role="tab" aria-selected="false">Pictures</button>
+          <button role="tab" aria-selected="false">Text</button>
         </div>
       </div>
       <figcaption><b>Options</b><code>.lg-seg</code><p>A few words to choose from. The same clear drop, and no colour at all.</p></figcaption>
@@ -266,12 +332,16 @@
 <section id="motion" class="wide">
   <div class="head">
     <h2>It moves like jelly.</h2>
-    <p>It runs a little past, comes back, and is still. Pressed flat it gets wider, pulled along it gets thinner. Pull the two drops apart.</p>
+    <p>It runs a little past, comes back, and is still. Pressed flat it gets wider, pulled along it gets thinner. Take a drop, throw it into the others.</p>
   </div>
-  <div class="stage pull" data-scene="aurora" id="pull">
-    <svg aria-hidden="true"><defs><linearGradient id="pull-g" gradientUnits="userSpaceOnUse"><stop stop-color="#8e6bf4"/><stop offset="1" stop-color="#ef5a9a"/></linearGradient></defs><path fill="url(#pull-g)"/></svg>
-    <div class="drop" data-hue="violet" tabindex="0" role="button" aria-label="A violet drop. Move it with the arrow keys." data-lively><i class="lg-bead" data-icon="sparkle"></i></div>
-    <div class="drop" data-hue="pink" tabindex="0" role="button" aria-label="A pink drop. Move it with the arrow keys." data-lively><i class="lg-bead" data-icon="heart" data-hue="pink"></i></div>
+  <div class="stage pool" data-wall id="pool">
+    <svg aria-hidden="true"></svg>
+    <div class="drop" data-hue="violet" tabindex="0" role="button" aria-label="The violet drop. Move it with the arrow keys." style="--bead: 150px"><i class="lg-bead" data-icon="sparkle" data-hue="violet"></i></div>
+    <div class="drop" data-hue="pink" tabindex="0" role="button" aria-label="The pink drop. Move it with the arrow keys." style="--bead: 112px"><i class="lg-bead" data-icon="heart" data-hue="pink"></i></div>
+    <div class="drop" data-hue="amber" tabindex="0" role="button" aria-label="The amber drop. Move it with the arrow keys." style="--bead: 84px"><i class="lg-bead" data-icon="star" data-hue="amber"></i></div>
+    <div class="drop" data-hue="green" tabindex="0" role="button" aria-label="The green drop. Move it with the arrow keys." style="--bead: 100px"><i class="lg-bead" data-icon="check" data-hue="green"></i></div>
+    <div class="drop" data-hue="sky" tabindex="0" role="button" aria-label="The sky drop. Move it with the arrow keys." style="--bead: 72px"><i class="lg-bead" data-icon="visible" data-hue="sky"></i></div>
+    <div class="drop" data-hue="iris" tabindex="0" role="button" aria-label="The iris drop. Move it with the arrow keys." style="--bead: 124px"><i class="lg-bead" data-icon="copy" data-hue="iris"></i></div>
   </div>
   <div class="springs" id="springs">
     <div class="spring" data-curve="JELLY"><div><b>Jelly</b><code>--lg-jelly</code><p>Keys, knobs, drops. About a tenth over.</p></div><svg viewBox="0 -14 200 128" aria-hidden="true"></svg><div class="track"><i class="lg-bead" data-hue="pink"></i></div></div>
@@ -285,8 +355,8 @@
 <section id="icons" class="wide">
   <div class="head">
     <h2>Seventy icons. Each moves for what it is.</h2>
-    <p>Lids lift, arrows travel, pens write. Point at one to see it, press it to copy it.</p>
-    <div class="lg-seg" role="radiogroup" aria-label="Coat" id="coat">
+    <p>Lids lift, arrows travel, pens write. Run over them, and press one to copy it.</p>
+    <div class="lg-seg is-free" role="radiogroup" aria-label="Coat" id="coat">
       <button role="radio" aria-checked="true" value="bead">On a bead</button>
       <button role="radio" aria-checked="false" value="own">In two tones</button>
       <button role="radio" aria-checked="false" value="ink">In ink</button>
@@ -317,7 +387,7 @@
       <h3>Where you are is clear</h3>
       <p>A tab is a place, not a switch. It gets the brightest glass and no colour, so it never looks like something that is on.</p>
       <div class="pair">
-        <div class="stage" data-scene="lagoon" data-verdict="yes"><div class="lg-glass"><div class="lg-seg" role="radiogroup" aria-label="Period"><button role="radio" aria-checked="true">Day</button><button role="radio" aria-checked="false">Week</button></div></div></div>
+        <div class="stage" data-scene="lagoon" data-verdict="yes"><div class="lg-seg is-free" role="radiogroup" aria-label="Period"><button role="radio" aria-checked="true">Day</button><button role="radio" aria-checked="false">Week</button></div></div>
         <div class="stage" data-scene="lagoon" data-verdict="no"><div class="bad-seg" inert><span>Day</span><span>Week</span></div></div>
       </div>
     </div>
@@ -349,8 +419,8 @@
       <h3>Glass needs something behind it</h3>
       <p>On flat grey there is nothing to bend. Lay a picture, a page or a field of colour under it first.</p>
       <div class="pair">
-        <div class="stage" data-scene="train" data-verdict="yes"><div class="lg-glass"><button class="lg-key"><i class="lg-bead" data-icon="share"></i>Share</button></div></div>
-        <div class="stage is-grey" data-verdict="no"><div class="lg-glass" inert><button class="lg-key"><i class="lg-bead" data-icon="share"></i>Share</button></div></div>
+        <div class="stage" data-scene="train" data-verdict="yes"><button class="lg-key is-free"><i class="lg-bead" data-icon="share"></i>Share</button></div>
+        <div class="stage is-grey" data-verdict="no"><button class="lg-key is-free" inert><i class="lg-bead" data-icon="share"></i>Share</button></div>
       </div>
     </div>
   </div>
@@ -416,6 +486,7 @@ Copy liquid-glass.css, liquid-glass.js and the two icon files from that repo, us
 
 <script src="liquid-glass.js"></script>
 <script src="showcase/showcase.js"></script>
+<script src="showcase/app.js"></script>
 <script src="liquid-glass-icons.js"></script>
 </body>
 </html>

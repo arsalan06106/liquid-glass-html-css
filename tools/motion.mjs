@@ -71,7 +71,7 @@ const CLIPS = {
   // Two drops, pulled until the glass between them tears
   drops: {
     w: 560, h: 200, ms: 3000,
-    html: page(".pull { position: relative; width: 560px; height: 200px; min-height: 0; padding: 0; background: none; --scene: none; overflow: visible; } .pull > .drop { --bead: 112px !important; top: 44px !important; } .pull > .drop:nth-of-type(1) { left: 163px !important; } .pull > .drop:nth-of-type(2) { left: 285px !important; }",
+    html: page(".pull > svg { position: absolute; inset: 0; width: 100%; height: 100%; } .pull > .drop { position: absolute; border-radius: 50%; } .pull { position: relative; width: 560px; height: 200px; min-height: 0; padding: 0; background: none; --scene: none; overflow: visible; } .pull > .drop { --bead: 112px !important; top: 44px !important; } .pull > .drop:nth-of-type(1) { left: 163px !important; } .pull > .drop:nth-of-type(2) { left: 285px !important; }",
       `<div class="stage pull" id="pull"><svg><defs><linearGradient id="g" gradientUnits="userSpaceOnUse"><stop stop-color="#8e6bf4"/><stop offset="1" stop-color="#ef5a9a"/></linearGradient></defs><path fill="url(#g)"/></svg><div class="drop" data-hue="violet">${bead("sparkle")}</div><div class="drop" data-hue="pink">${bead("heart", "pink")}</div></div>`,
       `<script>{ const f = document.querySelector("#pull"), [a, b] = f.querySelectorAll(".drop"), p = f.querySelector("path"), g = f.querySelector("linearGradient"); let was = null;
         const at = (e) => { const t = (e.style.translate || "0px 0px").split(" ").map(parseFloat); return { x: e.offsetLeft + 56 + t[0], y: e.offsetTop + 56 + (t[1] || 0), r: 55 }; };
@@ -99,12 +99,17 @@ const CLIPS = {
     html: page(".lg-main { --lg-key: 54px; }", `<div class="scene stage" data-scene="violet"><button class="lg-main is-large" id="a" data-hue="iris"><i class="lg-lens" data-icon="copy"></i><span>Copy</span></button><button class="lg-main is-large" id="b" data-hue="green"><i class="lg-lens" data-icon="check"></i><span>Keep</span></button><button class="lg-main is-large" id="c" data-hue="red"><i class="lg-lens" data-icon="trash"></i><span>Delete</span></button></div>`),
     hand: [point(100, "#a"), ...press(350, "#a", 330), point(1000, "#b"), ...press(1150, "#b", 330), point(1750, "#c"), ...press(1900, "#c", 330), away(2500)],
   },
-  // Glass: a bar carried over the letters
-  carry: {
+  // Glass: a clear drop carried over the letters, which bend in it
+  lens: {
     w: 800, h: 320, ms: 3600, glass: true,
-    html: page(".scene h1 { position: absolute; inset: 50% auto auto 50%; translate: -50% -54%; margin: 0; color: #fff; font: 750 190px/0.9 var(--lg-font); letter-spacing: -0.06em; white-space: nowrap; } #bar { position: absolute; left: 40px; top: 210px; --lg-key: 50px; --bead: 38px; cursor: default; }",
-      `<div class="scene stage" data-scene="dunes"><h1>Liquid</h1><div class="lg-glass" id="bar"><button class="lg-key">${bead("visible")}Visible Area</button><button class="lg-key is-round" aria-label="a">${bead("gallery")}</button><button class="lg-key is-round" aria-label="b">${bead("edit")}</button><button class="lg-key is-round" aria-label="c">${bead("record")}</button></div></div>`, `<script>LiquidGlass.drag(document.querySelector("#bar"))</script>`),
-    hand: [[150, async (pg) => (await pg.mouse.move(45, 245), pg.mouse.down())], ...pull(180, 780, [45, 245], [350, 120]), ...pull(1100, 1600, [350, 120], [330, 235]), ...pull(1850, 2550, [330, 235], [45, 245]), up(2640), away(2700)],
+    html: page(".scene h1 { position: absolute; inset: 50% auto auto 50%; translate: -50% -54%; margin: 0; color: #fff; font: 750 230px/0.9 var(--lg-font); letter-spacing: -0.06em; white-space: nowrap; } #orb { position: absolute; top: 60px; left: 46px; width: 200px; }",
+      `<div class="scene stage" data-scene="dunes"><h1>Liquid</h1><div class="lg-orb" id="orb"></div></div>`, `<script>LiquidGlass.refract(document.querySelector("#orb"), { bend: 29, rim: 72, zoom: 0.24, split: 0.03, after: "blur(0.5px) saturate(1.25) brightness(1.03)" }); LiquidGlass.drag(document.querySelector("#orb"), { give: 0.7 })</script>`),
+    hand: [[100, async (pg) => (await pg.mouse.move(146, 160), pg.mouse.down())], ...pull(130, 1500, [146, 160], [640, 168]), ...pull(1900, 3100, [640, 168], [146, 160]), up(3130), away(3200)],
+  },
+  // The app of the showcase, used
+  app: {
+    w: 1100, h: 800, ms: 8200, step: 50, scale: 1, glass: true, out: 1000, take: ".app",
+    hand: [...press(250, "#kinds [value=evening]"), ...press(1050, "#kinds [value=all]"), ...press(1900, "[data-id=dunes] [data-do=wall]"), ...press(2800, "#app-dock [value=draw]"), ...press(5100, "#app-dock [value=look]"), ...press(5750, "[data-look=dark]"), ...press(6500, "#app-dock [value=gallery]"), ...press(7200, "[data-id=lagoon] [data-do=wall]")],
   },
 };
 
@@ -113,23 +118,35 @@ for (const [name, c] of Object.entries(CLIPS)) {
   if (only.length && !only.includes(name)) continue;
   const scale = c.scale || (c.glass ? 2 : 1.8);
   const step = c.step || (c.glass ? 33 : 40);
-  const { page: pg, url, wrong, close } = await open({ width: c.w, height: c.h, scale, before: `(${CLOCK})()`, clips: { clip: c.html } });
-  await pg.goto(`${url}clip`, { waitUntil: "load" });
+  const { page: pg, url, wrong, close } = await open({ width: c.w, height: c.h, scale, before: `(${CLOCK})()`, clips: { clip: c.html || "" }, theme: "light" });
+  await pg.goto(c.html ? `${url}clip` : url, { waitUntil: "load" });
   await pg.evaluate(() => document.fonts.ready.then(() => 0));
   for (let i = 0; i < 4; i++) await pg.evaluate("__to(0)");
+  let box = null;
+  if (c.take) {
+    await pg.addStyleTag({ content: "html { background: none !important; scroll-behavior: auto !important; } .sky, .top { display: none !important; }" });
+    for (let i = 0; i < 30; i++) await pg.evaluate(`__to(${i * 100 - 3000})`);
+    box = await pg.$eval(c.take, async (e) => {
+      e.querySelectorAll("img").forEach((i) => (i.loading = "eager"));
+      e.scrollIntoView({ block: "center", behavior: "instant" });
+      await Promise.all([...e.querySelectorAll("img")].map((i) => i.decode()));
+      const r = e.getBoundingClientRect();
+      return { x: r.x, y: r.y + scrollY, width: r.width, height: r.height };
+    });
+  }
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "lg-"));
   const hand = [...c.hand].sort((a, b) => a[0] - b[0]);
   const all = Math.round(c.ms / step);
   for (let i = 0; i < all; i++) {
     while (hand.length && hand[0][0] <= i * step) await hand.shift()[1](pg);
     await pg.evaluate(`__to(${i * step})`);
-    await pg.screenshot({ path: path.join(dir, `${String(i).padStart(4, "0")}.png`), omitBackground: true });
+    await pg.screenshot({ path: path.join(dir, `${String(i).padStart(4, "0")}.png`), omitBackground: true, ...(box && { clip: box }) });
   }
   await close();
   if (wrong.length) console.log(name, wrong);
   const file = OUT + name + (c.glass ? ".webp" : ".gif");
   const from = ["-v", "error", "-y", "-framerate", String(1000 / step), "-i", path.join(dir, "%04d.png")];
-  if (c.glass) execFileSync("ffmpeg", [...from, "-vf", `scale=${c.w * 1.5}:-1:flags=lanczos`, "-c:v", "libwebp_anim", "-quality", "82", "-compression_level", "6", "-loop", "0", file]);
+  if (c.glass) execFileSync("ffmpeg", [...from, "-vf", `scale=${c.out || c.w * 1.5}:-1:flags=lanczos`, "-c:v", "libwebp_anim", "-quality", "82", "-compression_level", "6", "-loop", "0", file]);
   else execFileSync("ffmpeg", [...from, "-vf", "split[a][b];[a]palettegen=max_colors=255:reserve_transparent=1:stats_mode=full[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:alpha_threshold=128:diff_mode=rectangle", "-loop", "0", file]);
   if (process.env.KEEP) fs.cpSync(dir, path.join(process.env.KEEP, name), { recursive: true });
   fs.rmSync(dir, { recursive: true });

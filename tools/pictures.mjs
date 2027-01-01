@@ -17,20 +17,18 @@ for (const theme of ["light", "dark"]) {
   await page.goto(url, { waitUntil: "networkidle0" });
   await sleep(600);
 
-  // The head: the bar lies over the letters
-  const bar = await page.$eval("#bar", (b) => { const r = b.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; });
+  // The head: the drop has fallen onto the letters
+  await sleep(1800);
   if (theme === "dark") await page.click('.scenes [value="violet"]');
-  await page.mouse.move(bar.x + 6, bar.y + bar.h / 2);
-  await page.mouse.down();
-  await page.mouse.move(bar.x - 60, bar.y + bar.h / 2 - 96, { steps: 10 });
-  await page.mouse.up();
   await page.mouse.move(5, 5);
   await sleep(1400);
   await shot(page, `hero-${theme}.webp`);
   if (theme === "light") await shot(page, "hero.jpg", { type: "jpeg", quality: 88 });
 
+  if (only === "hero") { await close(); continue; }
+
   // Everything else stands by itself: no page behind it, no bar above it
-  await page.addStyleTag({ content: "html, body { background: none !important; } body::before, body::after { display: none !important; } .top, .stage > .is-copied { display: none !important; }" });
+  await page.addStyleTag({ content: "html, body { background: none !important; } body::before, body::after { display: none !important; } .sky, .top, .stage > .is-copied { display: none !important; }" });
   const take = async (handle, file) => {
     // Alone: what lies beside it would show in its see-through corners
     await page.evaluate((e) => { for (const s of document.querySelectorAll(".stage")) s.style.visibility = s === e || s.contains(e) || e.contains(s) ? "" : "hidden"; }, handle);
@@ -46,6 +44,15 @@ for (const theme of ["light", "dark"]) {
     if (name !== "dock") await stage.evaluate((e) => Object.assign(e.style, { width: "600px", height: "340px", minHeight: 0 }));
     await take(stage, `${name}-${theme}.webp`);
     await stage.evaluate((e) => (e.style.cssText = ""));
+  }
+  for (const view of ["draw", "sound"]) {
+    if (only && only !== view) continue;
+    await page.click(`#app-dock [value=${view}]`);
+    if (view === "sound") await page.click("#play");
+    await page.mouse.move(5, 5);
+    await sleep(3000);
+    await take(await page.$(".app"), `app-${view}-${theme}.webp`);
+    if (view === "sound") await page.click("#play");
   }
   await take(await page.$("#glass .stage"), `lab-${theme}.webp`);
   const rules = await page.$$(".pair");

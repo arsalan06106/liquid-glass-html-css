@@ -60,27 +60,76 @@ const spy = new IntersectionObserver((list) => {
   LG.glide(dock, now || null);
 }, { rootMargin: "-45% 0px -54% 0px" });
 $$("main > section").forEach((s) => spy.observe(s));
+new IntersectionObserver(([e]) => $(".top").classList.toggle("is-over", !e.isIntersecting), { rootMargin: "-90px 0px 0px" }).observe($(".hero"));
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (sign(), lab()));
 
 // ── What lies behind ──
-const SCENES = { lagoon: "Lagoon", dunes: "Dunes", violet: "Violet", train: "Train", dawn: "Dawn", pines: "Pines", aurora: "Aurora" };
-const scenes = $(".scenes");
-scenes.innerHTML = Object.entries(SCENES).map(([id, name], i) => `<button class="lg-gem" type="button" role="radio" aria-checked="${!i}" tabindex="${i ? -1 : 0}" value="${id}" aria-label="${name}" data-tip="${name}" style="--gem-paint: url(showcase/scenes/${id}.webp)"></button>`).join("");
-scenes.addEventListener("lg-change", (e) => {
-  const old = $(".hero-scene");
-  const next = old.cloneNode();
-  next.dataset.scene = e.detail.value;
-  old.after(next);
-  // The new picture is there before the old one goes
-  const show = () => next.animate({ opacity: [0, 1] }, { duration: 420, easing: "ease-in-out" }).finished.finally(() => old.remove());
+const SCENES = { lagoon: "Lagoon", dunes: "Dunes", violet: "Violet", train: "Train", dawn: "Dawn", pines: "Pines", viaduct: "Viaduct", aurora: "Aurora" };
+const gems = Object.entries(SCENES).map(([id, name], i) => `<button class="lg-gem" type="button" role="radio" aria-checked="${!i}" tabindex="${i ? -1 : 0}" value="${id}" aria-label="${name}" data-tip="${name}" style="--gem-paint: url(showcase/scenes/${id}.webp)"></button>`).join("");
+const pickers = $$(".scenes, .walls");
+for (const row of pickers) {
+  row.innerHTML = gems;
+  row.addEventListener("lg-change", (e) => (e.stopPropagation(), setScene(e.detail.value)));
+}
+let scene = "lagoon";
+/** One scene for the whole page: the head, the app, the pool, and the ground under all of it. */
+async function setScene(id) {
+  if (id === scene) return;
+  scene = id;
+  for (const row of pickers) for (const g of row.children) (g.ariaChecked = String(g.value === id)), (g.tabIndex = g.value === id ? 0 : -1);
   const img = new Image();
-  next.style.opacity = 0;
-  img.onload = img.onerror = () => ((next.style.opacity = ""), show());
-  img.src = `showcase/scenes/${e.detail.value}.webp`;
-});
-LG.drag($("#bar"), { within: $(".hero") });
+  img.src = `showcase/scenes/${id}.webp`;
+  await img.decode().catch(() => {});
+  if (scene !== id) return;
+  const sky = $(".sky");
+  sky.insertAdjacentHTML("beforeend", `<i data-scene="${id}"></i>`);
+  const [old, next] = [sky.firstElementChild, sky.lastElementChild];
+  next.animate({ opacity: [0, 1] }, { duration: 500, easing: "ease-in-out" }).finished.finally(() => old.remove());
+  // The old wall lies over the new one and goes
+  for (const wall of $$("[data-wall]")) {
+    const r = wall.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) continue;
+    const ghost = document.createElement("i");
+    ghost.style.cssText = `position:absolute;z-index:-1;inset:0;border-radius:inherit;background:${getComputedStyle(wall).backgroundImage} ${getComputedStyle(wall).backgroundPosition} / cover`;
+    wall.prepend(ghost);
+    wall.style.isolation = "isolate";
+    ghost.animate({ opacity: [1, 0] }, { duration: 500, easing: "ease-in-out", fill: "forwards" }).finished.finally(() => ghost.remove());
+  }
+  root.style.setProperty("--wall", `url("${img.src}")`);
+}
+
+// ── The drop over the letters ──
+{
+  const orb = $("#orb");
+  // At every width it lies on the last letter
+  const words = document.createTreeWalker($(".hero h1"), NodeFilter.SHOW_TEXT);
+  let last = null;
+  while (words.nextNode()) if (words.currentNode.data.trim()) last = words.currentNode;
+  const settle = () => {
+    const at = last.data.trimEnd().length;
+    const letter = new Range();
+    letter.setStart(last, at - 1);
+    letter.setEnd(last, at);
+    const [l, hero, d] = [letter.getBoundingClientRect(), $(".hero").getBoundingClientRect(), orb.offsetWidth];
+    orb.style.left = `${l.right - hero.left - d * 0.58}px`;
+    orb.style.top = `${l.top - hero.top + l.height * 0.56 - d * 0.5}px`;
+  };
+  settle();
+  document.fonts.ready.then(settle);
+  new ResizeObserver(settle).observe($(".hero"));
+  const wide = orb.offsetWidth;
+  LG.refract(orb, { bend: wide * 0.145, rim: wide * 0.36, zoom: 0.24, split: 0.03, after: "blur(0.5px) saturate(1.25) brightness(1.03)" });
+  LG.drag(orb, { within: $(".hero"), give: 0.7 });
+  // It falls onto them once, lands soft, and is still
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    orb.animate({ translate: ["0 -90vh", "0 0"] }, { duration: 620, easing: "cubic-bezier(0.5, 0, 0.9, 0.6)", delay: 250, fill: "backwards" }).finished.then(() => LG.wobble(orb, { x: 0.13, duration: 1100 }), () => {});
+  }
+}
 
 // ── Glass, taken apart ──
 const slab = $("#slab");
+let bent = null;
+$("#bend-layer").hidden = $("#bends").hidden = !LG.canBend();
 function lab(e) {
   const on = Object.fromEntries($$("[data-layer]", slab).map((s) => [s.dataset.layer, s.ariaChecked === "true"]));
   const [blur, dense] = [$("#blur").value, $("#dense").value];
@@ -92,7 +141,11 @@ function lab(e) {
     ["backdrop-filter", on.frost ? `blur(${blur}px) saturate(200%)${light}` : "none"],
     ["box-shadow", [on.rim && "var(--lg-rim)", on.lift && "var(--lg-lift)"].filter(Boolean).join(", ") || "none"],
   ];
+  if (e?.target.dataset?.layer === "bend" && on.bend && +blur > 8) return ($("#blur").value = 3), $("#blur").dispatchEvent(new Event("input", { bubbles: true }));
+  bent?.stop();
+  bent = null;
   for (const [name, value] of css) slab.style.setProperty(name, value);
+  if (on.bend) bent = LG.refract(slab, { bend: 40, rim: 52, after: on.frost ? `blur(${blur}px) saturate(200%)${light}` : "saturate(1.2)" });
   const t = getComputedStyle(slab);
   const real = (v) => v.replace(/var\((--lg-\w+)\)/g, (_, x) => t.getPropertyValue(x).trim());
   // One layer a line, split at the commas that are in no bracket
@@ -112,31 +165,107 @@ const MESSAGES = [
 let nth = 0;
 $("#toast").onclick = () => LG.toast(MESSAGES[nth++ % MESSAGES.length]);
 
-// ── Two drops ──
+// ── The pool ──
+// Each drop hangs on a soft spring at its place. They push each other, and
+// wherever two come near, the liquid between them joins.
 {
-  const field = $("#pull");
-  const [a, b] = $$(".drop", field);
-  const path = $("path", field);
-  const paint = $("linearGradient", field);
-  let joined = null;
-  const at = (el) => {
-    const t = (el.style.translate || "0px 0px").split(" ").map(parseFloat);
-    return { x: el.offsetLeft + el.offsetWidth / 2 + t[0], y: el.offsetTop + el.offsetHeight / 2 + (t[1] || 0), r: el.offsetWidth / 2 - 1 };
+  const pool = $("#pool");
+  const svg = $("svg", pool);
+  const HOME = [[-0.2, -0.06], [0.0, -0.17], [0.19, -0.12], [0.235, 0.15], [0.03, 0.21], [-0.02, 0.06]];
+  const drops = $$(".drop", pool).map((el, i) => ({ el, i, x: 0, y: 0, vx: 0, vy: 0, a: 0, va: 0, hue: ["--hue-a", "--hue-b"].map((v) => getComputedStyle(el).getPropertyValue(v)) }));
+  const pairs = drops.flatMap((a, i) => drops.slice(i + 1).map((b) => ({ a, b, joined: null })));
+  svg.innerHTML = pairs.map(({ a, b }, i) => `<linearGradient id="pool-${i}" gradientUnits="userSpaceOnUse"><stop offset=".25" stop-color="color-mix(in oklab, ${a.hue[1]} 66%, ${a.hue[0]})"/><stop offset=".75" stop-color="color-mix(in oklab, ${b.hue[1]} 66%, ${b.hue[0]})"/></linearGradient><path fill="url(#pool-${i})"/>`).join("");
+  pairs.forEach((p, i) => ([p.paint, p.path] = [svg.children[i * 2], svg.children[i * 2 + 1]]));
+  let [W, H, k, held, frame, then] = [0, 0, 1, null, 0, 0];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const measure = () => {
+    [W, H] = [pool.clientWidth, pool.clientHeight];
+    k = Math.max(0.6, Math.min(1, W / 900, H / 520));
+    for (const d of drops) {
+      d.r = (parseFloat(d.el.style.getPropertyValue("--bead") || 100) / 2) * (d.size ??= 1) * k;
+      d.el.style.width = d.el.style.height = `${d.r * 2}px`;
+      d.el.firstElementChild.style.setProperty("--bead", `${d.r * 2}px`);
+      [d.hx, d.hy] = [W / 2 + HOME[d.i][0] * Math.min(W * 1.15, 1000 * k * 1.1), H / 2 + HOME[d.i][1] * Math.min(H * 1.25, 640)];
+      if (!frame) [d.x, d.y] = [d.hx, d.hy];
+    }
+    draw();
+    wake();
   };
   const draw = () => {
-    const [p, q] = [at(a), at(b)];
-    const d = LG.neck(p, q);
-    path.setAttribute("d", d);
-    for (const [k, v] of Object.entries({ x1: p.x, y1: p.y, x2: q.x, y2: q.y })) paint.setAttribute(k, v);
-    if (joined !== null && joined !== !!d) {
-      // It tears, or it takes: both of them feel it
-      const flat = Math.abs(q.x - p.x) > Math.abs(q.y - p.y) ? 0.09 : -0.07;
-      for (const el of [a, b]) LG.wobble(el.firstElementChild, { x: d ? flat : -flat, duration: 760 });
+    for (const d of drops) {
+      const speed = Math.hypot(d.vx, d.vy);
+      const s = Math.min(0.2, speed / 9000);
+      const [c, q] = speed > 1 ? [(d.vx * d.vx - d.vy * d.vy) / speed ** 2, (2 * d.vx * d.vy) / speed ** 2] : [1, 0];
+      // Long along its way and thin across it, plus the swing of the last knock
+      d.el.style.transform = `translate(${d.x - d.r}px, ${d.y - d.r}px) matrix(${1 + s * c + d.a}, ${s * q}, ${s * q}, ${1 - s * c - d.a}, 0, 0)`;
     }
-    joined = !!d;
+    for (const p of pairs) {
+      const way = LG.neck({ x: p.a.x, y: p.a.y, r: p.a.r - 1 }, { x: p.b.x, y: p.b.y, r: p.b.r - 1 });
+      p.path.setAttribute("d", way);
+      for (const [n, v] of Object.entries({ x1: p.a.x, y1: p.a.y, x2: p.b.x, y2: p.b.y })) p.paint.setAttribute(n, v);
+      // It tears, or it takes: both of them feel it
+      if (p.joined !== null && p.joined !== !!way && !calm) for (const d of [p.a, p.b]) d.va += (way ? 1.5 : -1.5) * (Math.abs(p.a.x - p.b.x) > Math.abs(p.a.y - p.b.y) ? 1 : -1);
+      p.joined = !!way;
+    }
   };
-  for (const el of [a, b]) LG.drag(el, { within: field, onmove: draw, give: 0.6 });
-  new ResizeObserver(draw).observe(field);
+  const step = (now) => {
+    const dt = Math.min(0.025, (now - then) / 1000 || 0.016);
+    then = now;
+    let move = 0;
+    for (const d of drops) {
+      if (held?.d === d) {
+        const [x, y] = [Math.max(d.r, Math.min(W - d.r, held.x)), Math.max(d.r, Math.min(H - d.r, held.y))];
+        [d.vx, d.vy] = [(x - d.x) * 18, (y - d.y) * 18];
+      } else {
+        d.vx += ((d.hx - d.x) * 42 - d.vx * 5.2) * dt;
+        d.vy += ((d.hy - d.y) * 42 - d.vy * 5.2) * dt;
+      }
+      for (const o of drops) {
+        if (o === d) continue;
+        const [dx, dy] = [d.x - o.x, d.y - o.y];
+        const far = Math.hypot(dx, dy) || 1;
+        const near = (d.r + o.r) * 0.98 - far;
+        if (near > 0 && held?.d !== d) (d.vx += (dx / far) * near * 190 * dt), (d.vy += (dy / far) * near * 190 * dt);
+      }
+      d.va += (-d.a * 320 - d.va * 9) * dt;
+      d.a += d.va * dt;
+      d.x += d.vx * dt;
+      d.y += d.vy * dt;
+      if (d.x < d.r || d.x > W - d.r) (d.vx *= -0.6), (d.x = Math.max(d.r, Math.min(W - d.r, d.x)));
+      if (d.y < d.r || d.y > H - d.r) (d.vy *= -0.6), (d.y = Math.max(d.r, Math.min(H - d.r, d.y)));
+      move += Math.abs(d.vx) + Math.abs(d.vy) + Math.abs(d.va) * 20;
+    }
+    draw();
+    frame = move > 4 || held ? requestAnimationFrame(step) : 0;
+  };
+  function wake() {
+    if (!frame) (then = performance.now()), (frame = requestAnimationFrame(step));
+  }
+  for (const d of drops) {
+    d.el.addEventListener("pointerdown", (e) => {
+      if (e.button) return;
+      d.el.setPointerCapture(e.pointerId);
+      const r = pool.getBoundingClientRect();
+      const [ox, oy] = [e.clientX - r.left - d.x, e.clientY - r.top - d.y];
+      held = { d, ox, oy, x: d.x, y: d.y };
+      d.el.style.zIndex = 1;
+      wake();
+    });
+    d.el.addEventListener("pointermove", (e) => {
+      if (held?.d !== d) return;
+      const r = pool.getBoundingClientRect();
+      [held.x, held.y] = [e.clientX - r.left - held.ox, e.clientY - r.top - held.oy];
+    });
+    for (const type of ["pointerup", "pointercancel"]) d.el.addEventListener(type, () => held?.d === d && ((held = null), (d.el.style.zIndex = "")));
+    d.el.addEventListener("keydown", (e) => {
+      const by = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!by) return;
+      e.preventDefault();
+      (d.vx += by[0] * 900), (d.vy += by[1] * 900);
+      wake();
+    });
+  }
+  new ResizeObserver(measure).observe(pool);
 }
 
 // ── Springs ──
@@ -183,6 +312,35 @@ document.addEventListener("DOMContentLoaded", () => {
     const key = e.target.closest("button");
     if (key) copy(coats[coat](key.value), `${key.value} copied`);
   });
+  // They swell towards the pointer, and sink back when it is gone
+  if (matchMedia("(hover: hover) and (prefers-reduced-motion: no-preference)").matches) {
+    let [at, frame, spots] = [null, 0, null];
+    const near = new Map();
+    const look = () => (spots ??= [...set.children].map((el) => ({ el, x: el.offsetLeft + el.offsetWidth / 2, y: el.offsetTop + 40 })));
+    const go = () => {
+      let busy = false;
+      for (const { el, x, y } of look()) {
+        const want = at ? Math.max(0, 1 - Math.hypot(x - at.x, y - at.y) / 190) ** 2 : 0;
+        const was = near.get(el) || 0;
+        const now = Math.abs(want - was) < 0.002 ? want : was + (want - was) * 0.2;
+        if (now === was) continue;
+        busy = true;
+        near.set(el, now);
+        el.style.setProperty("--near", now.toFixed(3));
+      }
+      frame = busy ? requestAnimationFrame(go) : 0;
+    };
+    const wake = () => (frame ||= requestAnimationFrame(go));
+    set.style.position = "relative";
+    set.addEventListener("pointermove", (e) => {
+      const r = set.getBoundingClientRect();
+      at = { x: e.clientX - r.left, y: e.clientY - r.top };
+      wake();
+    });
+    set.addEventListener("pointerleave", () => ((at = null), wake()));
+    new ResizeObserver(() => (spots = null)).observe(set);
+    $("#coat").addEventListener("lg-change", () => (spots = null));
+  }
   const hues = { sky: "visible", azure: "person", blue: "share", iris: "copy", indigo: "chat", violet: "film", pink: "edit", red: "trash", orange: "camera", amber: "bulb", gold: "star", green: "check", teal: "convert", slate: "settings" };
   $("#hues").innerHTML = Object.entries(hues).map(([h, n]) => `<i class="lg-bead" data-hue="${h}" data-icon="${n}" data-lively></i>`).join("");
   for (const s of $$("[data-verdict]")) {

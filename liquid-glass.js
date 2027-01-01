@@ -16,6 +16,7 @@
  *    LiquidGlass.softBody(el)            it is carried: .move(x, y, time) .rest()
  *    LiquidGlass.drag(el)                carried by the pointer, with a soft body
  *    LiquidGlass.toast({ … })            a message
+ *    LiquidGlass.refract(el)             it bends what lies behind it (Chromium)
  *    LiquidGlass.neck(a, b)              the liquid between two round drops
  *    LiquidGlass.start(root)             wire up a shadow root
  *    LiquidGlass.springCurve(damping)    the spring as a CSS linear() curve
@@ -131,6 +132,10 @@
   // ── The drop under what is chosen ───────────────────────────────────────
 
   const rows = new WeakMap();
+  // Registered, so that the cut-out runs along with the drop
+  for (const name of ["--cut-x", "--cut-w", "--cut-h"]) {
+    try { CSS.registerProperty({ name, syntax: "<length>", inherits: true, initialValue: "0px" }); } catch {}
+  }
   function glide(row, active, { still = false } = {}) {
     let it = rows.get(row);
     if (!it) {
@@ -156,7 +161,7 @@
     const { pill, active } = it;
     if (!active) { // nowhere at all: the drop goes, and the bar is whole again
       pill.classList.remove("is-ready");
-      for (const side of ["left", "right"]) row.style.removeProperty(`--bar-${side}`);
+      row.classList.remove("has-cut");
     }
     if (!active?.isConnected || !active.offsetWidth) return;
     // As laid out: a key that is squashed under the finger is no measure.
@@ -164,14 +169,16 @@
     const ready = pill.classList.contains("is-ready");
     if (ready && still && x === it.x && y === it.y && w === it.w) return;
     pill.classList.toggle("is-still", still || !ready);
-    for (const [name, v] of Object.entries({ x, y, w, h })) pill.style.setProperty(`--pill-${name}`, `${v}px`);
     // Taller than its bar, and over the end of it where it stands at one.
     const over = Math.max(0, y) + 2;
     const right = row.offsetWidth - x - w;
     const more = Math.min(x, right) < 9 ? Math.max(0, Math.min(x, right)) + 2 : 0;
-    pill.style.setProperty("--pill-over", `${over}px`);
-    for (const side of ["left", "right"]) pill.style.setProperty(`--pill-${side}`, `${more}px`);
-    for (const [side, gap] of [["left", x], ["right", right]]) row.style.setProperty(`--bar-${side}`, `${gap < 9 ? 0 : gap - more + 13}px`);
+    const box = { x: x - more, y, w: w + more * 2, h, over };
+    for (const [name, v] of Object.entries(box)) pill.style.setProperty(`--pill-${name}`, `${v}px`);
+    // What is cut out of the bar for it: its shape, a little inside its rim
+    const cut = { x: box.x + 1.5, w: box.w - 3, h: h + over * 2 - 3 };
+    for (const [name, v] of Object.entries(cut)) row.style.setProperty(`--cut-${name}`, `${v}px`);
+    row.classList.add("has-cut");
     const dx = x - it.x;
     if (ready && !still && Math.abs(dx) > 3) {
       const pull = Math.min(0.12, 0.04 + Math.abs(dx) / 1400);
@@ -415,6 +422,70 @@
     dropOut(el, { duration: 180, origin }).then(() => el.remove());
   }
 
+  // ── Bent light ──────────────────────────────────────────────────────────
+
+  /**
+   * Glass bends what lies behind it, most of all at its rim. This draws the map
+   * of that for the size of `el` and hangs it in as a filter, again whenever
+   * the size changes.
+   *   bend   how far it moves at the rim, px     rim   how wide the bent rim is, px
+   *   zoom   how much the middle enlarges, 0…0.5 split the colours part, 0…0.2
+   *   after  what comes on top, e.g. "blur(3px) saturate(1.6)"
+   * Only Chrome, Edge and their kin can do it. Elsewhere it returns null and
+   * the glass stays as its own rules say. Returns { stop }.
+   */
+  const canBend = () => !!navigator.userAgentData?.brands?.some((b) => b.brand === "Chromium");
+  let lenses = 0;
+  let shelf = null;
+  function refract(el, { bend = 26, rim = 22, zoom = 0, split = 0.06, after = "saturate(1.4)" } = {}) {
+    if (!canBend()) return null;
+    if (!shelf) {
+      document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" aria-hidden="true" style="position:absolute;pointer-events:none"></svg>');
+      shelf = document.body.lastElementChild;
+    }
+    const id = `lg-bend-${lenses++}`;
+    const filter = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+    filter.id = id;
+    shelf.append(filter);
+    let size = "";
+    const draw = () => {
+      const [w, h] = [el.offsetWidth, el.offsetHeight];
+      if (!w || size === `${w} ${h}`) return;
+      size = `${w} ${h}`;
+      const r = Math.min(w / 2, h / 2, parseFloat(getComputedStyle(el).borderTopLeftRadius) * (getComputedStyle(el).borderTopLeftRadius.endsWith("%") ? w / 100 : 1) || 0);
+      const most = bend + zoom * Math.max(w, h) / 2;
+      const board = document.createElement("canvas");
+      [board.width, board.height] = [w, h];
+      const ink = board.getContext("2d");
+      const map = ink.createImageData(w, h);
+      for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i += 4) {
+        const [px, py] = [x + 0.5 - w / 2, y + 0.5 - h / 2];
+        // How deep inside the round box, and which way is out
+        const [qx, qy] = [Math.abs(px) - (w / 2 - r), Math.abs(py) - (h / 2 - r)];
+        const far = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+        const deep = r - far - Math.min(Math.max(qx, qy), 0);
+        let [nx, ny] = far > 0 ? [Math.max(qx, 0) / far, Math.max(qy, 0) / far] : qx > qy ? [1, 0] : [0, 1];
+        [nx, ny] = [nx * Math.sign(px || 1), ny * Math.sign(py || 1)];
+        // The side of a round drop falls away ever faster towards its rim
+        const t = Math.max(0, Math.min(1, 1 - deep / rim));
+        const k = bend * t ** 2.6; // steep enough to bend, never so steep that it folds
+        map.data[i] = 127.5 - ((nx * k + px * zoom) / most) * 127;
+        map.data[i + 1] = 127.5 - ((ny * k + py * zoom) / most) * 127;
+        map.data[i + 2] = 127;
+        map.data[i + 3] = 255;
+      }
+      ink.putImageData(map, 0, 0);
+      for (const [name, v] of Object.entries({ x: 0, y: 0, width: w, height: h, filterUnits: "userSpaceOnUse", primitiveUnits: "userSpaceOnUse", "color-interpolation-filters": "sRGB" })) filter.setAttribute(name, v);
+      const one = (n, by) => `<feDisplacementMap in="SourceGraphic" in2="map" scale="${most * 2 * by}" xChannelSelector="R" yChannelSelector="G" result="d${n}"/><feColorMatrix in="d${n}" values="${[0, 1, 2].map((c) => [0, 1, 2].map((k) => +(k === n && c === n)).join(" ") + " 0 0").join(" ")} 0 0 0 1 0" result="c${n}"/>`;
+      filter.innerHTML = `<feImage href="${board.toDataURL()}" x="0" y="0" width="${w}" height="${h}" preserveAspectRatio="none" result="raw"/><feGaussianBlur in="raw" stdDeviation="1.4" result="map"/>${split ? `${one(0, 1 + split)}${one(1, 1)}${one(2, 1 - split)}<feBlend in="c0" in2="c1" mode="screen" result="c"/><feBlend in="c" in2="c2" mode="screen"/>` : `<feDisplacementMap in="SourceGraphic" in2="map" scale="${most * 2}" xChannelSelector="R" yChannelSelector="G"/>`}`;
+      el.style.backdropFilter = `url(#${id}) ${after}`;
+    };
+    const watch = new ResizeObserver(draw);
+    watch.observe(el);
+    draw();
+    return { stop() { watch.disconnect(); filter.remove(); el.style.removeProperty("backdrop-filter"); } };
+  }
+
   // ── A message ───────────────────────────────────────────────────────────
 
   /**
@@ -422,13 +493,13 @@
    *         actions: [{ icon: "download", label: "Save", run() {} }], stay: 4000 })
    * With a pointer on it, it stays. Returns { close }.
    */
-  function toast({ icon = "check", hue, title = "", text = "", actions = [], stay = 4200, theme } = {}) {
-    let rail = document.querySelector("body > .lg-toasts");
+  function toast({ icon = "check", hue, title = "", text = "", actions = [], stay = 4200, theme, within = document.body } = {}) {
+    let rail = within.querySelector(":scope > .lg-toasts");
     if (!rail) {
       rail = document.createElement("div");
       rail.className = "lg-toasts";
       rail.setAttribute("aria-live", "polite");
-      document.body.append(rail);
+      within.append(rail);
     }
     const el = document.createElement("div");
     el.className = "lg-toast";
@@ -585,6 +656,6 @@
     addEventListener("scroll", hideTip, { passive: true, capture: true });
   }
 
-  window.LiquidGlass = { in: jellyIn, out: jellyOut, dropIn, dropOut, wobble, glide, choose, softBody, drag, neck, melt, toast, tip: showTip, hideTip, start, springAt, springCurve, springStep, curves: { JELLY, JELLY_BIG, SPRING, FLOW } };
+  window.LiquidGlass = { in: jellyIn, out: jellyOut, dropIn, dropOut, wobble, glide, choose, softBody, drag, neck, melt, refract, canBend, toast, tip: showTip, hideTip, start, springAt, springCurve, springStep, curves: { JELLY, JELLY_BIG, SPRING, FLOW } };
   document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", () => start()) : start();
 })();

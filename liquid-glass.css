@@ -369,7 +369,7 @@
   background: var(--lg-pane-hot);
   box-shadow: var(--lg-pane-edge-hot);
 }
-.lg-key:has(> .lg-bead:first-child) { padding-left: 6px; }
+.lg-key:not(.is-round):has(> .lg-bead:first-child) { padding-left: 6px; }
 .lg-key.is-round {
   width: var(--lg-key);
   padding: 0;
@@ -507,8 +507,33 @@
   color: var(--lg-ink);
   font-family: var(--lg-font);
 }
-/* The bar is drawn in two pieces, left and right of the drop, so that its
-   lines never show through the glass (--bar-*, from liquid-glass.js). */
+/* The drop lies in the bar, not on it: its very shape is cut out of the glass
+   below (--cut-*, from liquid-glass.js), so no line of the bar shows through
+   it and no gap opens beside it. */
+:is(.lg-seg, .lg-dock).has-cut::before {
+  --r: calc(var(--cut-h) / 2);
+  mask:
+    radial-gradient(circle var(--r) at calc(var(--cut-x) + var(--r)) 50%, transparent calc(100% - 0.7px), #000),
+    radial-gradient(circle var(--r) at calc(var(--cut-x) + var(--cut-w) - var(--r)) 50%, transparent calc(100% - 0.7px), #000),
+    linear-gradient(90deg, #000 calc(var(--cut-x) + var(--r)), transparent 0 calc(var(--cut-x) + var(--cut-w) - var(--r)), #000 0);
+  mask-composite: intersect;
+}
+:is(.lg-seg, .lg-dock).has-cut:has(> .lg-pill:not(.is-still))::before {
+  transition: --cut-x var(--lg-t-jelly) var(--lg-jelly), --cut-w var(--lg-t-jelly) var(--lg-spring);
+}
+/* Straight on a picture or a page it is a bar of its own, with its own frost */
+.lg-seg.is-free { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.lg-seg.is-free::before {
+  background: var(--lg-wash), var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+  box-shadow: var(--lg-rim), var(--lg-lift);
+}
+.lg-seg.is-free > .lg-pill {
+  background: var(--lg-pane-hot), var(--lg-body);
+  -webkit-backdrop-filter: var(--lg-frost);
+  backdrop-filter: var(--lg-frost);
+}
 .lg-seg::before {
   content: "";
   position: absolute;
@@ -517,16 +542,7 @@
   border-radius: inherit;
   background: var(--lg-sheet);
   box-shadow: var(--lg-rim), 0 1px 3px rgb(16 20 40 / 0.1);
-  -webkit-mask:
-    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
-    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
-  mask:
-    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
-    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
   pointer-events: none;
-}
-.lg-seg:has(> .lg-pill.is-ready:not(.is-still))::before {
-  transition: -webkit-mask-size var(--lg-t-jelly) var(--lg-jelly), mask-size var(--lg-t-jelly) var(--lg-jelly);
 }
 .lg-seg > :not(.lg-pill) {
   all: unset;
@@ -559,8 +575,8 @@
   position: absolute;
   z-index: 0;
   top: calc(var(--over) * -1);
-  left: calc(var(--pill-left, 0px) * -1);
-  width: calc(var(--pill-w, 0px) + var(--pill-left, 0px) + var(--pill-right, 0px));
+  left: 0;
+  width: var(--pill-w, 0px);
   height: calc(var(--pill-h, 0px) + var(--over) * 2);
   border-radius: var(--lg-r-key);
   transform: translate3d(var(--pill-x, 0), var(--pill-y, 0), 0);
@@ -600,16 +616,7 @@
   -webkit-backdrop-filter: var(--lg-frost);
   backdrop-filter: var(--lg-frost);
   box-shadow: var(--lg-rim), var(--lg-lift);
-  -webkit-mask:
-    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
-    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
-  mask:
-    linear-gradient(90deg, #000 calc(100% - 9px), transparent) 0 0 / var(--bar-left, 100%) 100% no-repeat,
-    linear-gradient(270deg, #000 calc(100% - 9px), transparent) 100% 0 / var(--bar-right, 100%) 100% no-repeat;
   pointer-events: none;
-}
-.lg-dock:has(> .lg-pill.is-ready:not(.is-still))::before {
-  transition: -webkit-mask-size var(--lg-t-jelly) var(--lg-jelly), mask-size var(--lg-t-jelly) var(--lg-jelly);
 }
 .lg-dock > .lg-pill {
   background: var(--lg-pane-hot), var(--lg-body);
@@ -712,12 +719,11 @@
 .lg-tool:is([aria-pressed="true"], [aria-checked="true"]) > svg { scale: 0.8; }
 
 /* Lying on a bar they have no rail of their own: never a box in a box */
-.lg-glass > .lg-seg::before,
 .lg-glass > .lg-tools {
   background: none;
   box-shadow: none;
 }
-.lg-glass:has(> :is(.lg-seg, .lg-tools):only-child) { padding: 0; }
+.lg-glass:has(> .lg-tools:only-child) { padding: 0; }
 
 /* ── 6. Controls ───────────────────────────────────────────────────────── */
 /* Switch: <button class="lg-switch" role="switch" aria-checked="true"> */
@@ -1043,6 +1049,7 @@
   z-index: 1;
   inset: auto 0 0;
   isolation: isolate;
+  border-radius: 0 0 var(--lg-r-card) var(--lg-r-card);
   display: grid;
   grid-template-columns: auto 1fr;
   align-items: center;
@@ -1055,6 +1062,7 @@
   position: absolute;
   z-index: -1;
   inset: 0;
+  border-radius: inherit; /* a frost is not clipped by the round corners above it */
   pointer-events: none;
 }
 .lg-card-foot::before {
@@ -1287,6 +1295,23 @@
   overflow: visible;
   filter: drop-shadow(0 2px 2px rgb(16 20 50 / 0.24));
   pointer-events: none;
+}
+
+/* An orb: one clear drop, large, with hardly any body. LiquidGlass.refract()
+   bends what lies behind it, where the browser can; elsewhere it is frosted. */
+.lg-orb {
+  border-radius: 50%;
+  background: radial-gradient(120% 120% at 30% 18%, rgb(255 255 255 / 0.2), transparent 46%), rgb(255 255 255 / 0.03);
+  -webkit-backdrop-filter: blur(5px) saturate(170%);
+  backdrop-filter: blur(5px) saturate(170%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.22),
+    inset 5px 9px 10px -8px rgb(255 255 255 / 0.95),
+    inset -6px -9px 12px -8px rgb(255 255 255 / 0.85),
+    inset -10px -22px 34px -20px rgb(255 255 255 / 0.55),
+    inset 10px 18px 34px -18px rgb(10 20 60 / 0.22),
+    0 2px 6px rgb(10 16 40 / 0.14),
+    0 26px 44px -18px rgb(10 16 40 / 0.42);
 }
 
 /* ── 10. Calm ──────────────────────────────────────────────────────────── */

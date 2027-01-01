@@ -59,6 +59,17 @@ What lies **on** glass is a *pane*: the same rim, no frost of its own. One live 
 
 **Glass needs something behind it.** Put it on a picture, on a page, or on `.lg-canvas`: five wide pools of colour made for this. On flat grey there is nothing to bend.
 
+### Bent light
+
+`LiquidGlass.refract(el)` bends the picture at the rim of the glass, as a real drop does. Only Chrome, Edge and their kin can; elsewhere it returns `null` and the frost stays, so nothing may depend on it.
+
+```html
+<div class="lg-orb" id="drop"></div>
+<script>LiquidGlass.refract(document.querySelector("#drop"), { bend: 54, rim: 130, zoom: 0.24, after: "blur(.5px) saturate(1.25)" })</script>
+```
+
+Use it on **one** thing in view, a large one. It needs little blur to be seen (0 to 4 px), so words on it need a calm ground or more body. It costs more than frost: never on every card.
+
 ## 3. Colour
 
 A colour is a pair: `--hue-a`, its light end, and `--hue-b`, its deep one. Set it with `data-hue`, or set your own pair in `style`. **One meaning each, the same everywhere.**
@@ -146,7 +157,7 @@ Every place is a bead in its own colour. Where you are opens with its name, on a
 </div>
 ```
 
-On a `.lg-glass` bar it drops its own rail by itself, so there is never a box in a box.
+In a panel it lies in the panel. Straight on a picture or a page it is a bar of its own: add `is-free`, and never wrap it in `.lg-glass`. The chosen drop is cut out of the bar below it to the pixel, so no line of the bar runs through it.
 
 ### Tools
 
@@ -235,7 +246,7 @@ One material, described once. It **keeps its volume**: pressed flat it gets wide
 | `--lg-t-jelly` 620 ms | anything on a jelly curve, the swing included |
 
 - Animate `scale`, `translate`, `rotate`. Almost nothing fades: glass loses its blur while its opacity is below 1, and looks broken until it is back.
-- Things come from where they belong: a menu out of its key, a tooltip out of its tail, a toast out of the edge.
+- Things come from where they belong: a menu out of its key, a tooltip out of its tail, a toast out of the edge, and never over the dock (`toast({ within: app })` keeps it inside).
 - Nothing flashes, nothing loops, except three waiting drops.
 - What is carried by the pointer is soft: `LiquidGlass.drag(el)`. Drops that come near each other join: `LiquidGlass.neck(a, b)` gives the path between them.
 - With `prefers-reduced-motion` all of it stands still, and everything still works.
@@ -249,6 +260,7 @@ Everything in the script:
 | `wobble(el, { x })` | something bumped into it |
 | `glide(row, chosen)` | the clear drop runs to what is chosen |
 | `drag(el, { within })` `softBody(el)` | carried, and how it stretches |
+| `refract(el, { bend, rim, zoom })` | it bends what lies behind it |
 | `neck(a, b)` `melt(row)` | the liquid between two drops |
 | `toast({…})` `tip(el)` | a message, a tooltip |
 | `start(root)` | wire up a shadow root |

@@ -9,9 +9,25 @@
   <a href="#see-it-in-real-action"><b>See it in real action</b></a>
 </p>
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp"><img src="docs/images/hero-light.webp" alt="The showcase: a bar of glass over large white letters and a lake"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp"><img src="docs/images/hero-light.webp" alt="The showcase: a clear drop bends the large white letters behind it, over a lake"></picture>
 
 <p align="center"><img src="docs/motion/icons.gif" width="560" alt="Twenty-one icons on coloured beads. Lids lift, bells swing, pens write"></p>
+
+## One small app, all of it glass
+
+Not pictures of parts. In the [showcase](https://arsalan06106.github.io/liquid-glass-html-css/) you can sort this gallery, draw on the wall, and mix the sound of water, which is made in your browser as you listen.
+
+<p align="center"><img src="docs/motion/app.webp" width="1000" alt="The app in use: pictures are sorted, one becomes the wall, a line of light is drawn, the glass turns dark"></p>
+
+| Draw | Sound |
+|:---:|:---:|
+| <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/app-draw-dark.webp"><img src="docs/images/app-draw-light.webp" alt="A line of light and a row of drops drawn over a lake, tools on bars of glass above"></picture> | <picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/app-sound-dark.webp"><img src="docs/images/app-sound-light.webp" alt="A player of glass with three sliders, and waves of sound behind it"></picture> |
+
+## It bends the light
+
+`LiquidGlass.refract(el)` draws a map for the shape of the glass and bends what lies behind it, most of all at the rim. Chrome and Edge can do it; elsewhere the same glass is frosted.
+
+<p align="center"><img src="docs/motion/lens.webp" width="800" alt="A clear drop is carried over large letters, and they bend in it"></p>
 
 ## It moves like jelly
 
@@ -23,8 +39,6 @@ One soft material, described once. It runs a little past, comes back, and is sti
 | Dock | Keys |
 |:---:|:---:|
 | <img src="docs/motion/dock.webp" alt="A clear drop glides along a dock and opens with the name of each tab"> | <img src="docs/motion/keys.webp" alt="Main keys give where they are pressed and fill with their own light"> |
-
-<p align="center"><img src="docs/motion/carry.webp" width="800" alt="A bar of glass is carried over large letters and stretches along its way"></p>
 
 ## The glass
 
